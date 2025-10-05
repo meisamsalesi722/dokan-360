@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreatePublicMailFileTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('public_mail_file', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('public_mail_id')->constrained('public_mail')->onDelete('cascade')->onUpdate('cascade');
+            $table->text('file_path');
+            $table->bigInteger('file_size');
+            $table->string('file_type');
+            $table->string('file_name');
+            $table->tinyInteger('status')->default(0);
+            $table->tinyInteger('Importance')->default(0)->comment(' 0 == move to public 1 == move to storage');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('public_mail_file');
+    }
+}
