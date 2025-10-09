@@ -491,6 +491,7 @@ Route::namespace('Auth')->group(function(){
 
 Route::get('/' , [HomeController::class , 'home'])->name('customer.home');
 Route::get('/products/{category?}' , [HomeController::class , 'products'])->name('customer.products');
+Route::get('page/{page:slug}' , [HomeController::class , 'page'])->name('customer.page');
 
 
 Route::namespace('market')->group(function(){

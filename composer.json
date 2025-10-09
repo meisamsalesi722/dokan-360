@@ -8,6 +8,7 @@
         "php": "^7.3|^8.0",
         "biscolab/laravel-recaptcha": "^6.1",
         "cviebrock/eloquent-sluggable": "^9.0",
+        "ezyang/htmlpurifier": "^4.18",
         "fruitcake/laravel-cors": "^3.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "intervention/image": "^3.9",

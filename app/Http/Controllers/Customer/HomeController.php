@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Models\Content\Page;
 use App\Models\Market\Brand;
-use App\Models\Market\ProductCategory;
 use Illuminate\Http\Request;
 use App\Models\Content\Banner;
 use App\Models\Market\Product;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Market\ProductCategory;
 
 class HomeController extends Controller
 {
@@ -109,8 +110,8 @@ class HomeController extends Controller
         return view('customer.market.product.products', compact('products' , 'brands' , 'sellectedBrandsArray' , 'categories'));
     }
 
-    public function addToFavorite(Product $product)
+    public function page(Page $page)
     {
-
+        return view('customer.page' , compact('page'));
     }
 }
