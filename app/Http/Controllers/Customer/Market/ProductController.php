@@ -14,7 +14,10 @@ class ProductController extends Controller
 {
     public function product(Product $product){
         
-        $relatedProducts = Product::all();
+        $relatedProducts = Product::with('category')->whereHas('category' , function($q) use($product){
+            $q->where('id' , $product->category->id);
+        })->take(10)->get()->except($product->id);
+        
         return view('customer.market.product.product', compact('product' , 'relatedProducts'));
     }
 

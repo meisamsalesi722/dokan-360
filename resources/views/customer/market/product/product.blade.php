@@ -3,6 +3,7 @@
 @section('head-tag')
   <title>{{ $product->name }}</title>
   <style>
+
     /***
  *  Simple Pure CSS Star Rating Widget Bootstrap 4 
  * 
@@ -50,6 +51,58 @@
     .opacity-65:hover{
         opacity: 100%;
     }
+
+    .font-size-14{
+      font-size: 1rem;
+    }
+
+.select-option {
+  width: 220px;
+  background: #f8f9fa;               /* خاکستری روشن برای هماهنگی با تم سفید */
+  border: 1px solid #ddd;            /* حاشیه نازک و ظریف */
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: #333;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* حالت hover */
+.select-option:hover {
+  border-color: #aaa;
+  background: #f1f1f1;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%23666' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* حالت focus */
+.select-option:focus {
+  border-color: #ff4d4d; /* رنگ قرمز برندت */
+  box-shadow: 0 0 0 2px rgba(255,77,77,0.2);
+}
+
+/* فلش سفارشی سفید روی پس‌زمینه روشن */
+.select-option {
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%23666' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* استایل گزینه‌ها */
+.option {
+  background: #fff;
+  color: #333;
+}
+
   </style>
 @endsection
 @section('content')
@@ -122,6 +175,7 @@
             <h2 class="content-header-title content-header-title-small">
             {{ $product->name }}
             </h2>
+
             <section class="content-header-link">
             <!--<a href="#">مشاهده همه</a>-->
             </section>
@@ -160,15 +214,19 @@
               $guarantees = $product->guarantees()->get();
             @endphp
 
-            @if ($guarantees->count() != 0)
+@if ($guarantees->count() != 0)
+
+
 
               <p><i class="fa fa-shield-alt cart-product-selected-warranty me-1"></i>
-                <select name="guarantee" id="guarantee">
+                <select class="select-option rounded" name="guarantee" id="guarantee">
                     @foreach ($guarantees as $guarantee)
-                      <option value="{{ $guarantee->id }}" data-guarantee-price="{{ $guarantee->price_increase }}">{{ $guarantee->name }}</option>
+                      <option class="option" value="{{ $guarantee->id }}" data-guarantee-price="{{ $guarantee->price_increase }}">{{ $guarantee->name }}</option>
                     @endforeach
                 </select>
-              </p>
+              </p> 
+
+
 
             @endif
             <p>
@@ -250,6 +308,31 @@
               <button class="cart-number cart-number-up" type="button">+</button>
             </section>
           </section>
+          
+          @if ($product->ratingsAvg() != null)
+          
+          <section>
+            <p class="font-size-14 m-1">
+              <i class="fa fa-star text-warning"></i>
+              {{ priceFloatFormat(number_format( $product->ratingsAvg()  , '1')) }}
+           </p>
+          </section>
+          @endif
+
+
+          <section class="mt-3">
+
+            <a href="#comments" class="text-decoration-none text-dark btn btn-info btn-sm">
+              
+              <span class="px-2 font-size-14 font-weight-bold">{{ $product->activeComments()->count() }} دیدگاه </span>
+              <i class="fas fa-angle-left"></i>
+            </a>
+
+          </section>
+
+          
+
+
 
 
           <p class="mb-3 mt-5">
@@ -319,105 +402,8 @@ $amazingSale = $product->activeAmazingSales();
 
 
 
-  <!-- start product lazy load -->
-  <section class="mb-4">
-    <section class="container-xxl">
-    <section class="row">
-      <section class="col">
-      <section class="content-wrapper bg-white p-3 rounded-2">
-        <!-- start vontent header -->
-        <section class="content-header">
-        <section class="d-flex justify-content-between align-items-center">
-          <h2 class="content-header-title">
-          <span>کالاهای مرتبط</span>
-          </h2>
-          <section class="content-header-link">
-          <!--<a href="#">مشاهده همه</a>-->
-          </section>
-        </section>
-        </section>
-        <!-- start vontent header -->
-        <section class="lazyload-wrapper">
-        <section class="lazyload light-owl-nav owl-carousel owl-theme">
+    @include('customer.layouts.partials.related-product')
 
-          @foreach ($relatedProducts as $relatedProduct)
-
-          <section class="item">
-            <section class="lazyload-item-wrapper">
-              <section class="product">
-                <section class="product-add-to-cart">
-                  <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید">
-                    <i class="fa fa-cart-plus"></i>
-                  </a>
-                </section>
-                @guest
-
-                  <section class="product-add-to-favorite">
-                    <button type="button"  class="btn bg-light btn-sm text-decoration-none opacity-65" data-url="{{ route('customer.market.product.add-to-favorite' ,$relatedProduct) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به علاقه مندی">
-                      <i class="fa fa-heart "></i>
-                    </button>
-                  </section>
-
-                @endguest
-
-                @auth
-
-                  @if ($relatedProduct->users->contains(auth()->user()->id))
-
-                    <section class="product-add-to-favorite">
-                      <button type="button"  class="btn bg-light btn-sm text-decoration-none opacity-65" data-url="{{ route('customer.market.product.add-to-favorite',$relatedProduct) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="حذف از علاقه مندی">
-                        <i class="fa fa-heart text-danger "></i>
-                      </button>
-                    </section>
-
-                  @else
-
-                    <section class="product-add-to-favorite">
-                      <button type="button"  class="btn bg-light btn-sm text-decoration-none opacity-65" data-url="{{ route('customer.market.product.add-to-favorite' ,$relatedProduct) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به علاقه مندی">
-                        <i class="fa fa-heart "></i>
-                      </button>
-                    </section>
-
-                  @endif
-
-
-
-                @endauth
-              <a class="product-link" href="{{ route('customer.market.product' , $relatedProduct->slug) }}">
-              <section class="product-image">
-                <img class="" src="{{ asset($relatedProduct->image['indexArray'][$relatedProduct->image['currentImage']]) }}" alt="{{ $relatedProduct->title }}">
-              </section>
-              <section class="product-colors"></section>
-              <section class="product-name"><h3>{{ Str::limit($relatedProduct->name ,20 ) }}</h3></section>
-                <section class="product-price-wrapper">
-                  <section class="product-discount">
-                    <!-- <span class="product-old-price">6,895,000 </span>
-                    <span class="product-discount-amount">10%</span> -->
-                  </section>
-                  <section class="product-price">{{ priceFormat($relatedProduct->price) }} تومان</section>
-                  </section>
-                    <section class="product-colors">
-                      @foreach ($relatedProduct->colors()->get() as $color)
-
-                        <section class="product-colors-item" style="background-color: {{ $color->color }};"></section>
-
-                      @endforeach
-                    </section>
-                  </a>
-                </section>
-              </section>
-            </section>
-
-      @endforeach
-
-        </section>
-        </section>
-      </section>
-      </section>
-    </section>
-    </section>
-  </section>
-  <!-- end product lazy load -->
 
   <!-- start description, features and comments -->
   <section class="mb-4">
@@ -647,8 +633,8 @@ $amazingSale = $product->activeAmazingSales();
               <div class="mx-3">
                 <button class="btn btn-info btn-sm ">ثبت امتیاز</button>
               </div> 
-              <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 star"></label>
-              <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 star"></label>
+                <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 star"></label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 star"></label>
                 <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 star"></label>
                 <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 star"></label>
                 <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"></label>
@@ -743,6 +729,7 @@ $amazingSale = $product->activeAmazingSales();
                 var selected_guarantee_price = 0
                 var number = 1
                 var product_discount_price= 0
+                var product_discount_percentage= 0
                 var product_original_price = parseFloat($('#product_price').attr('data-product-original-price'));
 
 

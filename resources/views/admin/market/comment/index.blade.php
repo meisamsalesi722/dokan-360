@@ -56,7 +56,7 @@
               <td>{{Str::limit($comment->body , 20)}}</td>
               <td>{{$comment->parent_id ? Str::limit($comment->parent->body , 20) : ''}}</td>
               <td>{{$comment->commentable_id}}</td>
-              <td>{{$comment->commentable->name}}</td>
+              <td>{{$comment->commentable->name ?? 'محصول پیدا نشد و یا حذف شده است'}}</td>
               <td id="{{$comment->id}}-approved_text">
                 @if($comment->approved === 1)
                 <p>تایید شده</p>
