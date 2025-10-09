@@ -69,6 +69,12 @@ function priceFormat($price)
     $price = convertEnglishToPersian($price);
     return $price;
 }
+function priceFloatFormat($price)
+{
+    $price = number_format($price, 1 , ',');
+    $price = convertEnglishToPersian($price);
+    return $price;
+}
 
 
 function validateNationalCode($nationalCode)
