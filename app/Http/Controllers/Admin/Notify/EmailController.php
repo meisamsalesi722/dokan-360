@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Admin\Notify;
 
+use App\Models\User;
 use App\Models\Notify\Email;
 use Illuminate\Http\Request;
+use App\Jobs\SendMailToUsers;
 use App\Http\Controllers\Controller;
+use App\Http\Services\Message\MessageService;
 use App\Http\Requests\Admin\Notify\EmailRequest;
+use App\Http\Services\Message\Email\EmailService;
 
 class EmailController extends Controller
 {
@@ -134,5 +138,15 @@ class EmailController extends Controller
         }
     }
 
+    public function sendMail(Email $email)  {
+
+
+            SendMailToUsers::dispatch($email);
+
+            
+
+            return back()->with('swal-success', 'ایمیل شما با موفقیت ارسال شد');
+
+    }
 
 }
