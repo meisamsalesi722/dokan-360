@@ -9,6 +9,7 @@ use App\Http\Services\Message\Email\MailViewProvider;
 class EmailService implements MessageInterface{
 
   private $details;
+  private $EmailFiles;  
   
   private $subject;
   private $from = [
@@ -18,7 +19,7 @@ class EmailService implements MessageInterface{
   public function fire(){
 
     
-    Mail::to($this->to)->send(new MailViewProvider($this->details , $this->subject ,$this->from));
+    Mail::to($this->to)->send(new MailViewProvider($this->details , $this->subject ,$this->from , $this->EmailFiles));
     
 
     // Mail::to($this->to)->send(new MailView($this->details , $this->subject ,$this->from));
@@ -55,6 +56,12 @@ class EmailService implements MessageInterface{
   }
   public function setTo($to){
     $this->to = $to;
+  }
+  public function getEmailFiles(){
+    return $this->EmailFiles;
+  }
+  public function setEmailFiles($EmailFiles){
+    $this->EmailFiles = $EmailFiles;
   }
 
 

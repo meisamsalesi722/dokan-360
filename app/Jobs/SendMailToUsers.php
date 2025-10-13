@@ -23,6 +23,7 @@ class SendMailToUsers implements ShouldQueue
      * @return void
      */
     public $email;
+    public $timeout = 600; // زمان بر حسب ثانیه (اینجا ۵ دقیقه)
     public function __construct(Email $email)
     {
         $this->email = $email;
@@ -42,10 +43,16 @@ class SendMailToUsers implements ShouldQueue
                 'title' => $this->email->subject,
                 'body' => $this->email->body
             ];
+            $files = $this->email->files;
+            $filePath = [];
+            foreach ($files as $file) {
+                array_push($filePath , $file->file_path);
+            }
             $emailService->setDetails($details);
             $emailService->setFrom('noreply@example.com' , 'example');
             $emailService->setSubject($this->email->subject);
             $emailService->setTo($user->email);
+            $emailService->setEmailFiles($filePath);
 
             $messageService = new MessageService($emailService);
             
