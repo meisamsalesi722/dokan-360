@@ -58,6 +58,8 @@
               <td class="width-16-rem text-left">
                 
                 <a href="{{route('admin.notify.sms.edit' , $single_sms->id)}}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> ویرایش</a>
+                <a href="{{route('admin.notify.sms.send-sms' , $single_sms)}}" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> ارسال</a>
+
                 <form class="d-inline" action="{{route('admin.notify.sms.destroy', $single_sms->id)}}" method="post">
                   @csrf
                   {{method_field('delete')}}

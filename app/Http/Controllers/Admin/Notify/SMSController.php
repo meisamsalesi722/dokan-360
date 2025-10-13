@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Notify;
 
+use App\Jobs\SendSMSToUsers;
 use App\Models\Notify\SMS;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -136,4 +137,14 @@ class SMSController extends Controller
         }
     }
 
+        public function sendSMS(SMS $sms)  {
+
+
+            SendSMSToUsers::dispatch($sms);
+
+            
+
+            return back()->with('swal-success', 'پیامک شما با موفقیت ارسال شد');
+
+    }
 }
