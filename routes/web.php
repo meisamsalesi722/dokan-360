@@ -48,7 +48,7 @@ use App\Http\Controllers\Customer\Market\ProductController as MarketProductContr
 use App\Http\Controllers\Customer\Profile\TicketController as ProfileTicketController;
 use App\Http\Controllers\Admin\Content\CategoryController as ContentCategoryController;
 use App\Http\Controllers\Customer\Profile\AddressController as ProfileAddressController;
-use App\Http\Controllers\Customer\salesProcess\PaymentController as CustomerPaymentController;
+use App\Http\Controllers\Customer\SalesProcess\PaymentController as CustomerPaymentController;
 
 /*
 |--------------------------------------------------------------------------

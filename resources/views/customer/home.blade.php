@@ -119,7 +119,7 @@
 
                                             
 
-                                                @endauth
+                                                @endauth 
                                                 <a class="product-link" href="{{ route('customer.market.product' , $mostVisitedProduct->slug) }}">
                                                     <section class="product-image">
                                                         <img class="" src="{{ asset($mostVisitedProduct->image['indexArray'][$mostVisitedProduct->image['currentImage']]) }}" alt="{{ $mostVisitedProduct->title }}">
@@ -340,7 +340,7 @@
         </section>
         <!-- end brand part-->
 
-        <!-- <section class="position-fixed p-4 flex-row-reverse" style="z-index: 1000000; left: 0; top: 3rem; width: 26rem; max-width: 80%;">
+        {{-- <section class="position-fixed p-4 flex-row-reverse" style="z-index: 1000000; left: 0; top: 3rem; width: 26rem; max-width: 80%;">
             <section class="toast" data-delay="7000">
                 <section class="toast-body py-3 d-flex text-dark bg-info">
                     <strong class="ml-auto">
@@ -352,7 +352,7 @@
                 </section>
 
             </section>
-        </section> -->
+        </section> --}}
 
         <section class="position-fixed p-4 flex-row-reverse" style="z-index: 1000000; right: 0; top: 3rem; width: 26rem; max-width: 80%;">
 
