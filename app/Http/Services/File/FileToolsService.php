@@ -83,7 +83,7 @@ class FileToolsService {
 
   protected function checkDirectory($fileDirectory){
     if(!file_exists($fileDirectory)){
-      mkdir($fileDirectory , 666 , true);
+      mkdir($fileDirectory , 755 , true);
     }
 
 
