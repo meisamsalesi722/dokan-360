@@ -489,7 +489,7 @@ Route::namespace('Auth')->group(function(){
     Route::get('login-confirm/{token}' , [LoginRegisterController::class , 'loginConfirmForm'])->name('auth.customer.login-confirm-form');
     Route::middleware('throttle:customer-login-confirm-otp-limiter')->post('login-confirm/{token}' , [LoginRegisterController::class , 'loginConfirm'])->name('auth.customer.login-confirm');
     Route::middleware('throttle:customer-login-resend-otp-limiter')->get('login-resend-otp/{token}' , [LoginRegisterController::class , 'loginResendOtp'])->name('auth.customer.login-resend-otp');
-    Route::get('logout' , [LoginRegisterController::class , 'logout'])->name('auth.customer.logout');
+    Route::post('logout' , [LoginRegisterController::class , 'logout'])->name('auth.customer.logout');
 
 
 });
@@ -499,23 +499,23 @@ Route::get('/products/{category?}' , [HomeController::class , 'products'])->name
 Route::get('page/{page:slug}' , [HomeController::class , 'page'])->name('customer.page');
 
 
-Route::namespace('market')->group(function(){
+Route::namespace('Market')->group(function(){
     Route::get('product/{product:slug}' , [MarketProductController::class , 'product'])->name('customer.market.product');
     Route::post('/add-comment/{product:slug}', [MarketProductController::class, 'addComment'])->name('customer.market.addCcomment');
     Route::post('/add-rate/{product:slug}', [MarketProductController::class, 'addRate'])->name('customer.market.addRate');
     Route::get('/add-to-favorite/{product:slug}', [MarketProductController::class, 'addToFavorite'])->name('customer.market.product.add-to-favorite');
     Route::get('/add-to-compare/{product:slug}', [MarketProductController::class, 'addToCompare'])->name('customer.market.product.add-to-compare');
-    Route::get('/remove-compare/{product:slug}', [MarketProductController::class, 'addToCompare'])->name('customer.market.product.remove-compare');
+    Route::delete('/remove-compare/{product:slug}', [MarketProductController::class, 'removeCompare'])->name('customer.market.product.remove-compare');
 
 });
 
-Route::namespace('SalesProcess')->group(function(){
+Route::middleware('auth')->namespace('SalesProcess')->group(function(){
     
     //cart
     Route::get('cart' , [CartController::class , 'cart'])->name('customer.sales-process.cart');
     Route::post('cart' , [CartController::class , 'updateCart'])->name('customer.sales-process.update-cart');
     Route::post('add-to-cart/{product:slug}' , [CartController::class , 'addToCart'])->name('customer.sales-process.add-to-cart');
-    Route::get('remove-from-cart/{cartItem}' , [CartController::class , 'removeFromCart'])->name('customer.sales-process.remove-from-cart');
+    Route::delete('remove-from-cart/{cartItem}' , [CartController::class , 'removeFromCart'])->name('customer.sales-process.remove-from-cart');
 
 
     Route::middleware('profile.completion')->group(function(){
@@ -542,19 +542,19 @@ Route::namespace('SalesProcess')->group(function(){
 });
 
 
-Route::namespace('Profiel')->group(function(){
+Route::middleware('auth')->namespace('Profile')->group(function(){
 
         Route::get('orders' , [ProfileOrderController::class , 'index'])->name('customer.profile.orders');
         Route::get('my-favorites' , [FavoriteController::class , 'index'])->name('customer.profile.my-favorites');
         Route::get('my-compare' , [CompareController::class , 'index'])->name('customer.profile.my-compare');
-        Route::get('my-favorites/delete/{product}' , [FavoriteController::class , 'delete'])->name('customer.profile.my-favorites.delete');
+        Route::delete('my-favorites/delete/{product}' , [FavoriteController::class , 'delete'])->name('customer.profile.my-favorites.delete');
         Route::get('profile' , [ProfileController::class , 'index'])->name('customer.profile.profile');
         Route::put('update' , [ProfileController::class , 'update'])->name('customer.profile.profile.update');
         Route::get('my-addresses' , [ProfileAddressController::class , 'index'])->name('customer.profile.my-addresses');
         Route::get('my-tickets' , [ProfileTicketController::class , 'index'])->name('customer.profile.my-tickets');
         Route::get('my-tickets/show/{ticket}', [ProfileTicketController::class, 'show'])->name('customer.profile.my-tickets.show');
        Route::post('my-tickets/answer/{ticket}', [ProfileTicketController::class, 'answer'])->name('customer.profile.my-tickets.answer');
-       Route::get('my-tickets/change/{ticket}', [ProfileTicketController::class, 'change'])->name('customer.profile.my-tickets.change');
+       Route::post('my-tickets/change/{ticket}', [ProfileTicketController::class, 'change'])->name('customer.profile.my-tickets.change');
        Route::get('my-tickets/create', [ProfileTicketController::class, 'create'])->name('customer.profile.my-tickets.create');
        Route::post('my-tickets/store', [ProfileTicketController::class, 'store'])->name('customer.profile.my-tickets.store');
        Route::get('my-tickets/download/{file}', [ProfileTicketController::class, 'fileDownload'])->name('customer.profile.my-tickets.download');

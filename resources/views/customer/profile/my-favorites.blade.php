@@ -44,7 +44,11 @@
                                     @endif                                
                                 
                                 <section>
-                                    <a class="text-decoration-none cart-delete" href="{{ route('customer.profile.my-favorites.delete', $product) }}"><i class="fa fa-trash-alt"></i> حذف از لیست علاقه ها</a>
+                                    <form action="{{ route('customer.profile.my-favorites.delete', $product) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="border-0 bg-transparent p-0 text-decoration-none cart-delete"><i class="fa fa-trash-alt"></i> حذف از لیست علاقه ها</button>
+                                    </form>
                                 </section>
                             </section>
 

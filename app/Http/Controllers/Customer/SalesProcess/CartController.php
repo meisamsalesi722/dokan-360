@@ -23,13 +23,17 @@ class CartController extends Controller
     }
 
     public function updateCart(Request $request){
-        $inputs = $request->all();
-        $cartItems = Cartitem::where('user_id' , auth()->user()->id)->get();
+        $validated = $request->validate([
+            'number' => 'array',
+            'number.*' => 'numeric|min:1|max:5',
+        ]);
+
+        $cartItems = CartItem::where('user_id' , auth()->id())->get();
 
         foreach($cartItems as $cartItem){
 
-            if(isset($inputs['number'][$cartItem->id])){
-                $cartItem->update(['number' => $inputs['number'][$cartItem->id]]);
+            if(isset($validated['number'][$cartItem->id])){
+                $cartItem->update(['number' => $validated['number'][$cartItem->id]]);
             }
         }
         return redirect()->route('customer.sales-process.address-and-delivery');
@@ -84,9 +88,11 @@ class CartController extends Controller
     }
 
     public function removeFromCart(CartItem $cartItem){
-        if($cartItem->user_id === Auth::user()->id){
-            $cartItem->forceDelete();
-            return back();
+        if((int) $cartItem->user_id !== (int) Auth::id()){
+            abort(403);
         }
+
+        $cartItem->forceDelete();
+        return back();
     }
 }

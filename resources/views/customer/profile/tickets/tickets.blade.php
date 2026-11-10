@@ -68,7 +68,10 @@
               <td>{{$ticket->status == 0 ?'باز' : 'بسته'}}</td>
               <td class=" text-left d-flex">
                 <a href="{{route('customer.profile.my-tickets.show' , $ticket->id)}}" class="btn btn-info btn-sm mx-2"><i class="fas fa-eye"></i> مشاهده</a>
-                <a href="{{route('customer.profile.my-tickets.change' , $ticket->id)}}" class="btn btn-warning btn-sm"><i class="fas fa-check"></i>{{$ticket->status == 1 ? 'باز کردن' : 'بستن'}}</a>
+                <form action="{{ route('customer.profile.my-tickets.change', $ticket->id) }}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-warning btn-sm"><i class="fas fa-check"></i>{{$ticket->status == 1 ? 'باز کردن' : 'بستن'}}</button>
+                </form>
               </td>
             </tr>
             

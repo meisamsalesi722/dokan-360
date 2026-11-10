@@ -67,7 +67,11 @@
                                                     <input class="number" name="number[{{ $cartItem->id }}]" data-product-discount="{{ $cartItem->cartItemProductDiscount() }}" data-product-price="{{ $cartItem->cartItemProductPrice() }}" type="number" min="1" max="5" step="1" value="{{ $cartItem->number }}" readonly="readonly">
                                                     <button class="cart-number cart-number-up" type="button">+</button>
                                                 </section>
-                                                <a class="text-decoration-none ms-4 cart-delete" href="{{ route('customer.sales-process.remove-from-cart' , $cartItem) }}"><i class="fa fa-trash-alt"></i> حذف از سبد</a>
+                                                <form action="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}" method="POST" class="d-inline ms-4">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="border-0 bg-transparent p-0 text-decoration-none cart-delete"><i class="fa fa-trash-alt"></i> حذف از سبد</button>
+                                                </form>
                                             </section>
                                         </section>
                                         <section class="align-self-end flex-shrink-1">

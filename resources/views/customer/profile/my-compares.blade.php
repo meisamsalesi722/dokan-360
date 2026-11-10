@@ -38,12 +38,16 @@
 
                             </thead>
                             <tbody>
-                                @foreach (auth()->user()->compare->products as $product)
+                                @foreach ($products as $product)
                                 <tr>
-                                        <td><img src="{{ $product->image['indexArray']['medium'] }}" alt="" width="100" height="100"></td>
+                                        <td><img src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt="" width="100" height="100"></td>
                                         <td>
                                             {{ Str::limit($product->name , 40) }}   <br>
-                                            <a class="text-decoration-none ms-4 cart-delete" href="{{  route('customer.market.product.remove-compare',$product)  }}"><i class="fa fa-trash-alt"></i> حذف از سبد</a>
+                                            <form action="{{ route('customer.market.product.remove-compare', $product) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="border-0 bg-transparent p-0 text-decoration-none ms-4 cart-delete"><i class="fa fa-trash-alt"></i> حذف از سبد</button>
+                                            </form>
                                             
                                          </td>
                                         <td>{{ priceFormat($product->price) }} تومان </td>
@@ -53,7 +57,9 @@
                                             
                                             {{ $meta->meta_key }} :
                                             {{ $meta->meta_value . $meta->unit}}
-                                            {{ $product->category->attributes[0]->unit }}
+                                            @if($product->category && $product->category->attributes->isNotEmpty())
+                                                {{ $product->category->attributes[0]->unit }}
+                                            @endif
 
 
 

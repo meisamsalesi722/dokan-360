@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 class CompareController extends Controller
 {
      public function index(){
-        return view('customer.profile.my-compares');
+        $products = optional(auth()->user()->compare)->products ?? collect();
+        return view('customer.profile.my-compares', compact('products'));
     }
 }

@@ -8,7 +8,6 @@ use App\Models\Market\Product;
 use App\Models\Content\Comment;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 
 class ProductController extends Controller
 {
@@ -63,21 +62,11 @@ class ProductController extends Controller
         }
     }
     public function addToCompare(Product $product){
-        $user = Auth::user();
-
-        $route = Route::current();
-
-        if($route->getName() == 'customer.market.product.remove-compare'){
-
-            if(Auth::check()){
-            $userCompareList = $user->compare;
-            $product->compares()->toggle([$userCompareList->id]);
-            return redirect()->back();
-
-            }
-
+        if(!Auth::check()){
+            return response()->json(['status' => 3]);
         }
 
+        $user = Auth::user();
 
         if($user->compare()->count() > 0){
             $userCompareList = $user->compare;
@@ -86,20 +75,29 @@ class ProductController extends Controller
                 'user_id' => $user->id
             ]);
         }
-        if(Auth::check()){
-            $product->compares()->toggle([$userCompareList->id]);
-            if($product->compares->contains($userCompareList->id)){
+        $product->compares()->toggle([$userCompareList->id]);
+        if($product->compares->contains($userCompareList->id)){
 
-                return response()->json(['status' => 1]);
-
-            }else{
-                return response()->json(['status' => 2]);
-
-            }
+            return response()->json(['status' => 1]);
 
         }else{
-            return response()->json(['status' => 3]);
+            return response()->json(['status' => 2]);
+
         }
+    }
+
+    public function removeCompare(Product $product){
+        if(!Auth::check()){
+            return redirect()->route('auth.customer.login-register-form');
+        }
+
+        $userCompareList = Auth::user()->compare;
+
+        if($userCompareList != null){
+            $product->compares()->detach($userCompareList->id);
+        }
+
+        return redirect()->back();
     }
 
     public function addRate(Product $product , Request $request){

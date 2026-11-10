@@ -21,7 +21,12 @@
                                 <span class="sidebar-nav-item-title"><a class="p-3" href="{{ route('customer.profile.profile') }}">ویرایش حساب</a></span>
                             </section>
                             <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title"><a class="p-3" href="{{ route('auth.customer.logout') }}">خروج از حساب کاربری</a></span>
+                                <span class="sidebar-nav-item-title">
+                                    <form action="{{ route('auth.customer.logout') }}" method="POST" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="p-3 border-0 bg-transparent">خروج از حساب کاربری</button>
+                                    </form>
+                                </span>
                             </section>
 
                         </section>

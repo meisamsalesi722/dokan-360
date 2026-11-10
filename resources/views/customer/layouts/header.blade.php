@@ -65,8 +65,12 @@
                             <section>
                                 <hr class="dropdown-divider">
                             </section>
-                            <section><a class="dropdown-item" href="{{ route('auth.customer.logout') }}"><i
-                                        class="fa fa-sign-out-alt"></i>خروج</a></section>
+                            <section>
+                                <form action="{{ route('auth.customer.logout') }}" method="POST" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item"><i class="fa fa-sign-out-alt"></i>خروج</button>
+                                </form>
+                            </section>
 
                         </section>
 
@@ -132,10 +136,11 @@
                                         </a>
                                     </section>
                                     <section class="flex-shrink-1">
-                                        <a class="text-muted text-decoration-none p-1"
-                                            href="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}">
-                                            <i class="fa fa-trash-alt"></i>
-                                        </a>
+                                        <form action="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}" method="POST" class="m-0">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="border-0 bg-transparent text-muted p-1"><i class="fa fa-trash-alt"></i></button>
+                                        </form>
                                     </section>
                                 </section>
 
