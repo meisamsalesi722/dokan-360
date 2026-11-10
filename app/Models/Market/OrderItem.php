@@ -16,7 +16,11 @@ class OrderItem extends Model
 {
     use HasFactory ,SoftDeletes;
 
-    protected $guarded = ['id'];  
+    protected $fillable = [
+        'order_id', 'product_id', 'prodcut', 'amazing_sale_id', 'amazing_sale_objrct',
+        'amazing_sale_discount_amount', 'number', 'final_product_price', 'final_total_price',
+        'color_id', 'guarantee_id',
+    ];
 
 
     public function order(){

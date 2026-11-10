@@ -16,7 +16,13 @@ class Order extends Model
 {
     use HasFactory , SoftDeletes;
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'user_id', 'adress_id', 'adress_object', 'payment_id', 'payment_object', 'payment_type',
+        'payment_status', 'delivery_id', 'delivery_object', 'delivery_amount', 'delivery_status',
+        'delivery_date', 'original_price', 'order_final_amount', 'order_discount_amount', 'copan_id',
+        'copan_object', 'order_copan_discount_amount', 'common_discount_id', 'common_discount_object',
+        'order_common_discount_amount', 'order_total_products_discount_amount', 'order_status',
+    ];
      
     public function  payment(){
         return $this->belongsTo(Payment::class);
@@ -29,7 +35,7 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
     public function address(){
-        return $this->belongsTo(Adress::class , 'address_id');
+        return $this->belongsTo(Adress::class , 'adress_id');
     }
 
     //  public function addresss(){

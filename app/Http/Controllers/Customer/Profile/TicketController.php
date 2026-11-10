@@ -24,12 +24,15 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
+        $this->ensureOwnership($ticket);
 
         return view('customer.profile.tickets.show-ticket', compact('ticket'));
     }
 
     public function change(Ticket $ticket)
     {
+        $this->ensureOwnership($ticket);
+
         $ticket->status = $ticket->status == 1 ? 0 : 1;
         $result = $ticket->save();
         if ($result) {
@@ -42,17 +45,19 @@ class TicketController extends Controller
 
     public function answer(StoreAnswerTicketRequest $request, Ticket $ticket)
     {
+        $this->ensureOwnership($ticket);
 
-        $inputs = $request->all();
-        $inputs['subject'] = $ticket->subject;
-        $inputs['description'] = $request->description;
-        $inputs['seen'] = 0;
-        $inputs['refernce_id'] = $ticket->refernce_id;
-        $inputs['user_id'] = auth()->user()->id;
-        $inputs['category_id'] = $ticket->category_id;
-        $inputs['priority_id'] = $ticket->priority_id;
-        $inputs['ticket_id'] = $ticket->id;
-        $ticket = Ticket::create($inputs);
+        Ticket::create([
+            'subject' => $ticket->subject,
+            'description' => $request->validated('description'),
+            'seen' => 0,
+            'refernce_id' => $ticket->refernce_id,
+            'user_id' => auth()->id(),
+            'category_id' => $ticket->category_id,
+            'priority_id' => $ticket->priority_id,
+            'ticket_id' => $ticket->id,
+        ]);
+
         return redirect()->back()->with('swal-success', 'پاسخ شما با موفقیت ثبت شد');
     }
 
@@ -66,34 +71,33 @@ class TicketController extends Controller
 
     public function store(StoreTicketRequest $request, FileService $fileService)
     {
+        $inputs = $request->validated();
 
-        DB::transaction(function () use ($request, $fileService) {
+        DB::transaction(function () use ($request, $fileService, $inputs) {
 
-
-            $inputs = $request->all();
-            $inputs['user_id'] = auth()->user()->id;
-            $ticket = Ticket::create($inputs);
-
-
+            $ticket = Ticket::create([
+                'subject' => $inputs['subject'],
+                'description' => $inputs['description'],
+                'priority_id' => $inputs['priority_id'],
+                'category_id' => $inputs['category_id'],
+                'user_id' => auth()->id(),
+            ]);
 
             if ($request->hasFile('file')) {
                 $fileService->setexclusiveDirectory('files' . DIRECTORY_SEPARATOR . 'ticket-files');
                 $fileService->setFileSize($request->file('file'));
                 $fileSize = $fileService->getFileSize();
-                $fileName = pathinfo($request->file->getClientOriginalName(), PATHINFO_FILENAME);
-                // $result = $fileService->moveToStorage($request->file('file'));
                 $result = $fileService->moveToPublic($request->file('file'));
                 $fileFormat = $fileService->getFileFormat();
-                $inputs['ticket_id'] = $ticket->id;
-                $inputs['file_path'] = $result;
-                $inputs['file_size'] = $fileSize;
-                $inputs['file_type'] = $fileFormat;
-                $file = TicketFile::create($inputs);
+
+                TicketFile::create([
+                    'ticket_id' => $ticket->id,
+                    'user_id' => auth()->id(),
+                    'file_path' => $result,
+                    'file_size' => $fileSize,
+                    'file_type' => $fileFormat,
+                ]);
             }
-
-
-
-
         });
 
 
@@ -103,7 +107,20 @@ class TicketController extends Controller
 
     public function fileDownload(TicketFile $file)
     {
+        if ((int) $file->user_id !== (int) auth()->id()) {
+            abort(403);
+        }
+
+        abort_unless(is_file($file->file_path), 404);
+
         return response()->download($file->file_path);
+    }
+
+    private function ensureOwnership(Ticket $ticket): void
+    {
+        if ((int) $ticket->user_id !== (int) auth()->id()) {
+            abort(403);
+        }
     }
 
 }

@@ -52,26 +52,30 @@ $response = curl_exec($curl);
 curl_close($curl);
 
 $response = json_decode($response , true);
-  $code = $response['data']['code'];
-  $message = $response['data']['message'];
+  $code = $response['data']['code'] ?? null;
 
   if($code === 100){
-    $onlinePayment->update(['bank_first_responce' => $response]);
+    $onlinePayment->update(['bank_first_responce' => json_encode($response)]);
     $authority = $response['data']['authority'];
     return redirect("https://sandbox.zarinpal.com/pg/StartPay/". $authority);
 
   }
 
+  return redirect()->back()->withErrors(['payment' => $response['errors']['message'] ?? 'اتصال به درگاه پرداخت با خطا مواجه شد']);
 
   }
 
-  public function zarinPalVerify($amount , $onlinePayment){
+  public function zarinPalVerify($amount , $onlinePayment , $authority = null){
 
 
 
     $merchentID = Config::get('payment.zarinPal_api_key');
 
-    $authority = $_GET['Authority'];
+    $authority = $authority ?? ($_GET['Authority'] ?? null);
+
+    if(empty($authority)){
+      return ['message' => ['error' , 'اطلاعات بازگشتی از درگاه پرداخت نامعتبر است']];
+    }
 
       $data = [
         'authority' => $authority,
@@ -107,19 +111,17 @@ $response = json_decode($response , true);
 
       $response = json_decode($response, true);
 
+      if(!is_array($response)){
+        return ['message' => ['error' , 'پاسخی از درگاه پرداخت دریافت نشد']];
+      }
 
       $onlinePayment->update([
-        'bank_second_responce' => $response,
-        'gateway' => 'zarinpal'
+        'bank_second_responce' => json_encode($response),
+        'gateway' => 'zarinpal',
+        'transaction_id' => $response['data']['ref_id'] ?? null,
       ]);
 
-      
-
-      if(count($response['errors']) == 0){
-        $code = $response['data']['code'];
-      }else{
-        $code = $response['errors']['code'];
-      }
+      $code = !empty($response['errors']) ? $response['errors']['code'] : ($response['data']['code'] ?? null);
 
 
       $message = $this->resultCodes($code);

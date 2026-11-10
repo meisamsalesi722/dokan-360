@@ -44,102 +44,112 @@ class AddressController extends Controller
         
     }
     
-    public function addAddress(StoreAddressRequest $request){
+    public function addAddress(StoreAddressRequest $request)
+    {
+        $inputs = $request->validated();
 
-
-        $inputs = $request->all();
-        $inputs['user_id'] = auth()->user()->id;
-        $inputs['postal_code'] = convertArabicToEnglish($request->postal_cod);
-        $inputs['postal_code'] = convertPersianToEnglish($inputs['postal_code']);
-        $address = Adress::create($inputs);
-
-        return redirect()->back();
-
-    }
-
-    public function updateAddress( Adress $adress , UpdateAddressRequest $request ){
-
-
-        $inputs = $request->all();
-        $inputs['user_id'] = auth()->user()->id;
-        $inputs['postal_cod'] = convertArabicToEnglish($request->postal_cod);
-        $inputs['postal_cod'] = convertPersianToEnglish( $inputs['postal_cod']);
-        $address = $adress->update($inputs);
+        Adress::create([
+            'user_id' => auth()->id(),
+            'province_id' => $inputs['province_id'],
+            'city_id' => $inputs['city_id'],
+            'adress' => $inputs['address'],
+            'postal_code' => convertPersianToEnglish(convertArabicToEnglish($inputs['postal_code'])),
+            'no' => $inputs['no'],
+            'unit' => $inputs['unit'],
+            'recipient_first_name' => $inputs['recipient_first_name'] ?? null,
+            'recipient_last_name' => $inputs['recipient_last_name'] ?? null,
+            'mobile' => $inputs['mobile'] ?? null,
+        ]);
 
         return redirect()->back();
-
-
-
     }
 
-    public function chooseAddressAndDelivery( ChoosAddressAndDeliveryRequest $request){
+    public function updateAddress(Adress $adress, UpdateAddressRequest $request)
+    {
+        if ((int) $adress->user_id !== (int) auth()->id()) {
+            abort(403);
+        }
+
+        $inputs = $request->validated();
+
+        $adress->update([
+            'province_id' => $inputs['province_id'],
+            'city_id' => $inputs['city_id'],
+            'adress' => $inputs['address'],
+            'postal_code' => convertPersianToEnglish(convertArabicToEnglish($inputs['postal_code'])),
+            'no' => $inputs['no'],
+            'unit' => $inputs['unit'],
+            'recipient_first_name' => $inputs['recipient_first_name'] ?? null,
+            'recipient_last_name' => $inputs['recipient_last_name'] ?? null,
+            'mobile' => $inputs['mobile'] ?? null,
+        ]);
+
+        return redirect()->back();
+    }
+
+    public function chooseAddressAndDelivery(ChoosAddressAndDeliveryRequest $request)
+    {
         $user = auth()->user();
-        $inputs = $request->all();
-
-        //calc price 
-        $cartItems = CartItem::where('user_id' , $user->id)->get();
-        $delivery = Delivery::where('id' , $request->delivery_id)->first();
+        $address = Adress::where('id', $request->validated('address_id'))
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+        $delivery = Delivery::where('id', $request->validated('delivery_id'))->firstOrFail();
         $delivery_amount = $delivery->amount;
 
-        $totalProductPrice = 0;
-        $totalDiscount = 0 ;
+        $cartItems = CartItem::where('user_id', $user->id)->get();
+
         $totalFinalPrice = 0;
         $totalFinalDiscountPriceWithNumbers = 0;
 
-
-        foreach($cartItems as $cartItem){
-            $totalProductPrice += $cartItem->cartItemProductPrice();
-            $totalDiscount += $cartItem->cartItemProductDiscount();
+        foreach ($cartItems as $cartItem) {
             $totalFinalPrice += $cartItem->cartItemFinalPrice();
             $totalFinalDiscountPriceWithNumbers += $cartItem->cartItemFinalDiscount();
         }
 
-        //common discount
+        $commonDiscount = CommonDiscount::where([['status', 1], ['start_date', '<', now()], ['end_date', '>', now()]])->first();
+        $commonPercentageDiscountAmount = 0;
 
-        $commonDiscount = CommonDiscount::where([['status' , 1 ] , ['start_date' , '<' , now() ] , ['end_date' , '>' , now()]])->first();
-        if($commonDiscount){
-        $inputs['common_discountt_id'] = $commonDiscount->id;
-
-            $commonPercentageDiscountAmount = $totalFinalPrice * ($commonDiscount->percentage /100);
-            if($commonPercentageDiscountAmount > $commonDiscount->discount_ceiling){
+        if ($commonDiscount && $totalFinalPrice >= $commonDiscount->minimal_order_amount) {
+            $commonPercentageDiscountAmount = $totalFinalPrice * ($commonDiscount->percentage / 100);
+            if ($commonPercentageDiscountAmount > $commonDiscount->discount_ceiling) {
                 $commonPercentageDiscountAmount = $commonDiscount->discount_ceiling;
             }
-            if($commonDiscount != null && $totalFinalPrice >= $commonDiscount->minimal_order_amount){
 
-                $totalFinalPrice = $totalFinalPrice - $commonPercentageDiscountAmount; 
-
-            }
-        }else{
-            $commonPercentageDiscountAmount = null;
+            $totalFinalPrice -= $commonPercentageDiscountAmount;
         }
 
-
-            
-
-        $inputs['order_copan_discount_amount'] = 0;
-        $inputs['copan_id'] = null;
-        $inputs['user_id'] = $user->id;
-        $inputs['order_status'] = 0;
-        $inputs['delivery_amount'] = $delivery_amount;
-        $inputs['order_final_amount'] = $totalFinalPrice + $inputs['delivery_amount'];
-        $inputs['original_price'] = $totalFinalPrice + $inputs['delivery_amount'];
-        $inputs['order_discount_amount'] = $totalFinalDiscountPriceWithNumbers;
-        $inputs['order_common_discount_amount'] = $commonPercentageDiscountAmount;
-        $inputs['order_total_products_discount_amount'] = $inputs['order_common_discount_amount'] + $inputs['order_discount_amount'];
         $order = Order::updateOrCreate(
-            ['user_id' => $user->id , 'order_status' => 0 ],
-            $inputs
+            ['user_id' => $user->id, 'order_status' => 0],
+            [
+                'adress_id' => $address->id,
+                'payment_status' => 0,
+                'delivery_id' => $delivery->id,
+                'delivery_amount' => $delivery_amount,
+                'delivery_status' => 0,
+                'copan_id' => null,
+                'order_copan_discount_amount' => 0,
+                'common_discount_id' => $commonDiscount?->id,
+                'order_final_amount' => $totalFinalPrice + $delivery_amount,
+                'original_price' => $totalFinalPrice + $delivery_amount,
+                'order_discount_amount' => $totalFinalDiscountPriceWithNumbers,
+                'order_common_discount_amount' => $commonPercentageDiscountAmount,
+                'order_total_products_discount_amount' => $commonPercentageDiscountAmount + $totalFinalDiscountPriceWithNumbers,
+            ]
         );
 
-        foreach($cartItems as $cartItem){
-             OrderItem::create([
-                 'number'  => $cartItem->number,
-                'prodcut' => $cartItem->product,
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'guarantee_id'  => $cartItem->guarantee_id ,
-                'color_id'  => $cartItem->color_id,
-            ]);
+        foreach ($cartItems as $cartItem) {
+            OrderItem::updateOrCreate(
+                [
+                    'order_id' => $order->id,
+                    'product_id' => $cartItem->product_id,
+                    'color_id' => $cartItem->color_id,
+                    'guarantee_id' => $cartItem->guarantee_id,
+                ],
+                [
+                    'number' => $cartItem->number,
+                    'prodcut' => json_encode($cartItem->product),
+                ]
+            );
         }
 
         return redirect()->route('customer.sales-process.payment');

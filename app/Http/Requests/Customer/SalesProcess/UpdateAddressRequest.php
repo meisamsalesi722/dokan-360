@@ -27,7 +27,7 @@ class UpdateAddressRequest extends FormRequest
         return [
             'province_id' => 'required|exists:provinces,id',
             'city_id' => 'required|exists:cities,id',
-            'adress' => 'required|min:1|max:600',
+            'address' => 'required|min:1|max:600',
             'postal_code' => ['required', new PostalCode()],
             'no' => 'required',
             'unit' => 'required',

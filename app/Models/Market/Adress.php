@@ -11,7 +11,10 @@ class Adress extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'user_id', 'province_id', 'city_id', 'postal_code', 'adress', 'no', 'unit',
+        'recipient_first_name', 'recipient_last_name', 'mobile', 'status',
+    ];
 
     public function city(){
         return $this->belongsTo(City::class);

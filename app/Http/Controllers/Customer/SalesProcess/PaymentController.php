@@ -91,129 +91,151 @@ class PaymentController extends Controller
     }
 
 
-    public function paymentSubmit(Request $request , PaymentService $paymentService){
-       $request->validate([
-        'payment_type' => 'required'
-       ]);
+    public function paymentSubmit(Request $request, PaymentService $paymentService)
+    {
+        $request->validate([
+            'payment_type' => 'required|in:1,2,3',
+        ]);
 
-       $order = Order::where('user_id' , Auth::user()->id)->where('order_status' , 0)->first();
-       $cartItems = CartItem::where('user_id' , Auth::user()->id)->get();
-       $cash_receiver = null;
+        $userId = auth()->id();
+        $order = Order::where('user_id', $userId)->where('order_status', 0)->first();
 
+        if (! $order) {
+            return redirect()->route('customer.sales-process.cart')->withErrors(['error' => 'سبد خرید یا سفارش فعالی یافت نشد']);
+        }
 
+        $cartItems = CartItem::where('user_id', $userId)->get();
+        $cashReceiver = null;
 
-       switch($request->payment_type){
-        case 1 :
-            $targetModel = OnlinePayment::class;
-            $type = 0;
-            break;case 2 :
+        switch ((int) $request->payment_type) {
+            case 1:
+                $targetModel = OnlinePayment::class;
+                $type = 0;
+                break;
+            case 2:
                 $targetModel = OfflinePayment::class;
                 $type = 1;
-            break;
-            case 3 :
+                break;
+            default:
                 $targetModel = CashPayment::class;
                 $type = 2;
-                $cash_receiver = $order->address->recipient_first_name ? $order->address->recipient_first_name . ' ' . $order->address->recipient_last_name : NULL;
+                $address = $order->address;
+                if ($address) {
+                    $cashReceiver = trim(($address->recipient_first_name ?? '') . ' ' . ($address->recipient_last_name ?? ''));
+                    $cashReceiver = $cashReceiver === '' ? null : $cashReceiver;
+                }
+                break;
+        }
 
-            break;
-                default : 
-                redirect()->back()->withErrors(['error' => 'خطا']);
-       }
-
-       $paymented = $targetModel::create([
-            
+        $paymentableInputs = [
             'amount' => $order->order_final_amount,
-            'user_id' => auth()->user()->id,
-            'pay_date' => now(),
+            'user_id' => $userId,
             'status' => 1,
-            'cash_receiver' => $cash_receiver,
-       ]);
+        ];
 
+        if ($type !== 0) {
+            $paymentableInputs['pay_date'] = now();
+        }
 
+        if ($type === 2) {
+            $paymentableInputs['cash_receiver'] = $cashReceiver;
+        }
 
+        $paymented = $targetModel::create($paymentableInputs);
 
-       $payment = Payment::create([
-
+        $payment = Payment::create([
             'amount' => $order->order_final_amount,
-            'user_id' => auth()->user()->id,
-            'pay_date' => now(),
+            'user_id' => $userId,
             'type' => $type,
             'paymentable_id' => $paymented->id,
             'paymentable_type' => $targetModel,
             'status' => 1,
-       
         ]);
 
-       if($request->payment_type == 1)
-       {
-            return $paymentService->zarinPal($order->order_final_amount , $order , $paymented);
-       }
+        $order->update([
+            'payment_id' => $payment->id,
+            'payment_type' => $type,
+        ]);
+
+        if ($type === 0) {
+            return $paymentService->zarinPal($order->order_final_amount, $order, $paymented);
+        }
 
         $order->update([
             'order_status' => 3,
         ]);
 
-        foreach($cartItems as $cartItem){
+        $this->finalizeOrder($order, $cartItems);
 
-$orderItem = OrderItem::where('product_id' , $cartItem->product_id)->first();
-            
-             $orderItem->update([
-                'amazing_sale_id' => $cartItem->product->activeAmazingSales()->id ?? null,
-                'amazing_sale_objrct'  => $cartItem->product->activeAmazingSales() ?? null,
-                'amazing_sale_discount_amount'  => empty($cartItem->product->activeAmazingSales()) ? 0 : $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100),
-                'final_product_price'  => empty($cartItem->product->activeAmazingSales()) ? $cartItem->cartItemProductPrice() : ($cartItem->cartItemProductPrice() - $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100)),
-                'final_total_price'  =>  empty($cartItem->product->activeAmazingSales()) ? $cartItem->cartItemProductPrice() : ($cartItem->cartItemProductPrice() - $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100)) * ($cartItem->number),
-            ]);
-            
-            $cartItem->delete();
-        }
-
-        return redirect()->route('customer.home')->with('alert-section-success' , 'سفارش شما با موفقیت ثبت شد');
-
-
+        return redirect()->route('customer.home')->with('alert-section-success', 'سفارش شما با موفقیت ثبت شد');
     }
 
-      public function  paymentCallback(Order $order , OnlinePayment $onlinePayment , PaymentService $paymentService){
+    public function paymentCallback(Request $request, Order $order, OnlinePayment $onlinePayment, PaymentService $paymentService)
+    {
+        if ((int) $order->user_id !== (int) auth()->id()) {
+            abort(403);
+        }
 
-        $amount = $onlinePayment->amount;
-        $result = $paymentService->zarinPalVerify($amount , $onlinePayment);
+        $payment = Payment::where('paymentable_id', $onlinePayment->id)
+            ->where('paymentable_type', OnlinePayment::class)
+            ->where('user_id', auth()->id())
+            ->first();
 
-        $cartItems = CartItem::where('user_id' , auth()->user()->id)->get();
+        if (! $payment || (int) $order->payment_id !== (int) $payment->id) {
+            abort(403);
+        }
 
+        if (number_format((float) $order->order_final_amount, 3, '.', '') !== number_format((float) $onlinePayment->amount, 3, '.', '')) {
+            abort(403);
+        }
 
-        if($result['message'][0] == 'success'){
-         $order->update([
-            'order_status' => 3,
-            'payment_status' => 1,
-        ]);
+        if ((int) $order->payment_status === 1) {
+            return redirect()->route('customer.home')->with('alert-section-success', 'این سفارش قبلاً پرداخت شده است');
+        }
 
-        
-        foreach($cartItems as $cartItem){
-            $orderItem = OrderItem::where('product_id' , $cartItem->product_id)->first();
-            
-             $orderItem->update([
-                'amazing_sale_id' => $cartItem->product->activeAmazingSales()->id ?? null,
-                'amazing_sale_objrct'  => $cartItem->product->activeAmazingSales() ?? null,
-                'amazing_sale_discount_amount'  => empty($cartItem->product->activeAmazingSales()) ? 0 : $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100),
-                'final_product_price'  => empty($cartItem->product->activeAmazingSales()) ? $cartItem->cartItemProductPrice() : ($cartItem->cartItemProductPrice() - $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100)),
-                'final_total_price'  =>  empty($cartItem->product->activeAmazingSales()) ? $cartItem->cartItemProductPrice() : ($cartItem->cartItemProductPrice() - $cartItem->cartItemProductPrice() * ($cartItem->product->activeAmazingSales()->percentage /100)) * ($cartItem->number),
+        $result = $paymentService->zarinPalVerify($onlinePayment->amount, $onlinePayment, $request->query('Authority'));
+
+        if ($result['message'][0] === 'success') {
+            $order->update([
+                'order_status' => 3,
+                'payment_status' => 1,
             ]);
 
-           
-            
+            $this->finalizeOrder($order, CartItem::where('user_id', auth()->id())->get());
+        } else {
+            $order->update([
+                'order_status' => 2,
+            ]);
+        }
+
+        return redirect()->route('customer.home')->with('alert-section-' . $result['message'][0], $result['message'][1]);
+    }
+
+    private function finalizeOrder(Order $order, $cartItems): void
+    {
+        foreach ($cartItems as $cartItem) {
+            $amazingSale = $cartItem->product?->activeAmazingSales();
+            $unitPrice = $cartItem->cartItemProductPrice();
+            $discountAmount = $amazingSale ? $unitPrice * ($amazingSale->percentage / 100) : 0;
+            $finalUnitPrice = $unitPrice - $discountAmount;
+
+            $orderItem = OrderItem::where('order_id', $order->id)
+                ->where('product_id', $cartItem->product_id)
+                ->where('color_id', $cartItem->color_id)
+                ->where('guarantee_id', $cartItem->guarantee_id)
+                ->first();
+
+            if ($orderItem) {
+                $orderItem->update([
+                    'amazing_sale_id' => $amazingSale->id ?? null,
+                    'amazing_sale_objrct' => $amazingSale ? json_encode($amazingSale) : null,
+                    'amazing_sale_discount_amount' => $discountAmount * $cartItem->number,
+                    'final_product_price' => $finalUnitPrice,
+                    'final_total_price' => $finalUnitPrice * $cartItem->number,
+                ]);
+            }
+
             $cartItem->delete();
         }
-
-        }else{
-            $order->update([
-                'order_status' => 2,    
-            ]);
-        }
-
-
-          
-          if($result['message']){
-            return redirect()->route('customer.home')->with('alert-section-' . $result['message'][0] , $result['message'][1]);
-          }
-  }
+    }
 }
