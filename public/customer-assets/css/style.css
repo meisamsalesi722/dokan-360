@@ -1,8 +1,41 @@
 @font-face {
 	font-family: IRANSans;
-	src: url('../fonts/IRANSans/IRANSansWeb_Light.woff'),
-	url('../fonts/IRANSans/IRANSansWeb_Light.woff') format('truetype');
-	font-weight: normal;
+	src: url('../fonts/IRANSans/IRANSansWeb_UltraLight.woff') format('woff');
+	font-weight: 200;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: IRANSans;
+	src: url('../fonts/IRANSans/IRANSansWeb_Light.woff') format('woff');
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: IRANSans;
+	src: url('../fonts/IRANSans/IRANSansWeb.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: IRANSans;
+	src: url('../fonts/IRANSans/IRANSansWeb_Medium.woff') format('woff');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: IRANSans;
+	src: url('../fonts/IRANSans/IRANSansWeb_Bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
 }
 
 * {

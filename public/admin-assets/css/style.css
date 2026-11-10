@@ -1,13 +1,16 @@
 @font-face {
-  font-family: IranianSans;
+  font-family: Yekan;
   src: url('../font/yekan-font/Yekan.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 
 * {
   direction: rtl;
   text-align: right;
-  font-family: IranianSans;
+  font-family: Yekan;
 }
 
 /*
