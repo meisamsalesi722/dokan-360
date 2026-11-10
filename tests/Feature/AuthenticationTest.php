@@ -11,11 +11,11 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered()
+    public function test_login_screen_redirects_to_the_storefront_login_form()
     {
         $response = $this->get('/login');
 
-        $response->assertStatus(200);
+        $response->assertRedirect(route('auth.customer.login-register-form'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen()

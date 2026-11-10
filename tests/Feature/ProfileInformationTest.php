@@ -3,34 +3,51 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Jetstream\Http\Livewire\UpdateProfileInformationForm;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProfileInformationTest extends TestCase
 {
-    use RefreshDatabase;
-
-    public function test_current_profile_information_is_available()
+    public function test_profile_page_requires_authentication()
     {
-        $this->actingAs($user = User::factory()->create());
+        $this->get(route('customer.profile.profile'))
+            ->assertRedirect(route('auth.customer.login-register-form'));
+    }
 
-        $component = Livewire::test(UpdateProfileInformationForm::class);
+    public function test_profile_page_can_be_rendered()
+    {
+        $user = User::factory()->create();
 
-        $this->assertEquals($user->name, $component->state['name']);
-        $this->assertEquals($user->email, $component->state['email']);
+        $this->actingAs($user)
+            ->get(route('customer.profile.profile'))
+            ->assertOk();
     }
 
     public function test_profile_information_can_be_updated()
     {
-        $this->actingAs($user = User::factory()->create());
+        $user = User::factory()->create();
 
-        Livewire::test(UpdateProfileInformationForm::class)
-                ->set('state', ['name' => 'Test Name', 'email' => 'test@example.com'])
-                ->call('updateProfileInformation');
+        $response = $this->actingAs($user)->put(route('customer.profile.profile.update'), [
+            'first_name' => 'Mehrdad',
+            'last_name' => 'Sadeghi',
+            'national_code' => '0499370899',
+        ]);
 
-        $this->assertEquals('Test Name', $user->fresh()->name);
-        $this->assertEquals('test@example.com', $user->fresh()->email);
+        $response->assertRedirect(route('customer.profile.profile'));
+        $this->assertSame('Mehrdad', $user->fresh()->first_name);
+        $this->assertSame('Sadeghi', $user->fresh()->last_name);
+        $this->assertSame('0499370899', $user->fresh()->national_code);
+    }
+
+    public function test_profile_information_update_validates_national_code()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->put(route('customer.profile.profile.update'), [
+            'first_name' => 'Mehrdad',
+            'last_name' => 'Sadeghi',
+            'national_code' => '1111111111',
+        ]);
+
+        $response->assertSessionHasErrors('national_code');
     }
 }
