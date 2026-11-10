@@ -10,7 +10,7 @@ class SMS extends Model
 {
     use HasFactory , SoftDeletes;
 
-    protected $fillable = ['title' , 'body', 'status' , 'published_at'];
+    protected $fillable = ['title' , 'body', 'status' , 'published_at', 'sent_at'];
 
     protected $table = 'public_sms';
 

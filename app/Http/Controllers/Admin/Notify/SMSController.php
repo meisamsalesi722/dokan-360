@@ -40,7 +40,7 @@ class SMSController extends Controller
      */
     public function store(SMSRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         //fixed time
 
         $lenth = strlen($request->published_at) - 3;
@@ -89,8 +89,7 @@ class SMSController extends Controller
      */
     public function update(SMSRequest $request,SMS $sms)
     {
-        $inputs = $request->all();  
-
+        $inputs = $request->validated();
         $lenth = strlen($request->published_at) - 3;
         $realTimestampStart = substr($request->published_at,0,$lenth);
         $inputs['published_at'] = date("Y-m-d H:i:s" , (int)$realTimestampStart);

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Notify\SMS;
 use App\Jobs\SendSMSToUsers;
-use App\Jobs\SendMailToUsers;
 use Illuminate\Console\Command;
 
 class AutoSMS extends Command
@@ -30,9 +29,14 @@ class AutoSMS extends Command
      */
     public function handle()
     {
-       $smsToSend = SMS::where('published_at' , now())->get();
-            foreach ($smsToSend as $singleSMSToSend) {
-                SendSMSToUsers::dispatch($singleSMSToSend);
-            }
+        $smsToSend = SMS::where('status', 1)
+            ->whereNull('sent_at')
+            ->where('published_at', '<=', now())
+            ->get();
+
+        foreach ($smsToSend as $singleSMSToSend) {
+            SendSMSToUsers::dispatch($singleSMSToSend);
+            $singleSMSToSend->update(['sent_at' => now()]);
+        }
     }
 }

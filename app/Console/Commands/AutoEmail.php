@@ -29,9 +29,14 @@ class AutoEmail extends Command
      */
     public function handle()
     {
-            $emailsToSend = Email::where('published_at' , now())->get();
-            foreach ($emailsToSend as $emailToSend) {
-                SendMailToUsers::dispatch($emailToSend);
-            }
+        $emailsToSend = Email::where('status', 1)
+            ->whereNull('sent_at')
+            ->where('published_at', '<=', now())
+            ->get();
+
+        foreach ($emailsToSend as $emailToSend) {
+            SendMailToUsers::dispatch($emailToSend);
+            $emailToSend->update(['sent_at' => now()]);
+        }
     }
 }

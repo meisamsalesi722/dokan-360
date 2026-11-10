@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        if (\Illuminate\Support\Facades\DB::table('settings')->count() === 0) {
+            $this->call(SettingSeeder::class);
+        }
     }
 }

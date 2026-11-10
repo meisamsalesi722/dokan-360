@@ -11,7 +11,7 @@ class Email extends Model
 {
     use HasFactory , SoftDeletes;
 
-    protected $fillable = ['subject' , 'body', 'status' , 'published_at'];
+    protected $fillable = ['subject' , 'body', 'status' , 'published_at', 'sent_at'];
 
     protected $table = 'public_mail';
 
