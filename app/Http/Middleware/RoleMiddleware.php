@@ -16,13 +16,18 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next , $role , $permission = null)
     {
-        if(!$request->user()->hasRole($role) && $permission == null){
+        $user = $request->user();
+
+        if (! $user) {
             abort(403);
         }
 
-        if($permission !== null && !$request->user()->can($permission)){
+        if (! $user->hasRole($role)) {
             abort(403);
+        }
 
+        if ($permission !== null && ! $user->can($permission)) {
+            abort(403);
         }
 
         return $next($request);

@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use App\Models\Content\Banner;
 use App\Models\Market\Product;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Market\ProductCategory;
 
 class HomeController extends Controller
@@ -16,10 +15,6 @@ class HomeController extends Controller
 
     public function Home()
     {
-
-        Auth::loginUsingId(125);
-
-
         $slideShowImages = Banner::where('position', 0)->where('status', 1)->get();
         $topBanners = Banner::where('position', 1)->where('status', 1)->take('2')->get();
         $middleBanners = Banner::where('position', 2)->where('status', 1)->take('2')->get();

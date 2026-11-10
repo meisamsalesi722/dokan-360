@@ -9,7 +9,9 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Services\Message\MessageService;
 use App\Http\Services\Message\SMS\SmsService;
 use App\Http\Services\Message\Email\EmailService;
@@ -23,8 +25,8 @@ class LoginRegisterController extends Controller
     }
 
     public function loginRegister(LoginRegisterRequest $request){
-    
-        $inputs = $request->all();
+
+        $inputs = $request->validated();
         //chek id is email or mobile number
         if(filter_var($inputs['id'] , FILTER_VALIDATE_EMAIL)){
 
@@ -53,41 +55,46 @@ class LoginRegisterController extends Controller
         }
 
         if(empty($user)){
-            $newUser['password'] = '98355154';
+            // OTP-authenticated accounts get an unguessable password instead of a shared one.
+            $newUser['password'] = Hash::make(Str::random(40));
             $newUser['activation'] = 1 ;
             $user = User::create($newUser);
         }
 
-        // create otp code
+        // invalidate any previous unused codes before issuing a new one
+        Otp::where('user_id' , $user->id)->where('used' , 0)->update(['used' => 1]);
 
-        $otpCode = rand(111111 , 999999);
+        // create otp code
+        $otpCode = (string) random_int(100000 , 999999);
         $token = Str::random(60);
         $otpInputs = [
             'token' => $token,
             'user_id' => $user->id,
-            'otp_code' => $otpCode,
+            'otp_code' => Hash::make($otpCode),
             'login_id' => $inputs['id'],
             'type' => $type
         ];
 
-        $otp = Otp::create($otpInputs);
+        Otp::create($otpInputs);
 
-        //send sms or email
-        if($type == 0){
-            //send sms
-            
+        $this->sendOtpCode($type , $inputs['id'] , $otpCode , $user->mobile);
+
+        return redirect()->route('auth.customer.login-confirm-form' , $token);
+    }
+
+    private function sendOtpCode(int $type , string $loginId , string $otpCode , ?string $mobile): void
+    {
+        if($type === 0){
             $smsService = new SmsService();
             $smsService->setFrom(Config::get('sms.otp_from'));
-            $smsService->setTo(["0" . $user->mobile]);
+            $smsService->setTo(["0" . $mobile]);
             $smsService->setText("مجموعه آمازون \n کد تایید شما : $otpCode\n لغو11");
             $smsService->setIsFlash(true);
-            
-            $messageService = new MessageService($smsService);
-            
 
+            $messageService = new MessageService($smsService);
         }
-        elseif($type === 1){
-            $emailService = new EmailService(); 
+        else{
+            $emailService = new EmailService();
             $details = [
                 'title' => 'ایمیل فعالسازی',
                 'body' => "کد فعالسازی شما :$otpCode"
@@ -95,14 +102,12 @@ class LoginRegisterController extends Controller
             $emailService->setDetails($details);
             $emailService->setFrom('noreply@example.com' , 'example');
             $emailService->setSubject('کد احراز هویت');
-            $emailService->setTo($inputs['id']);
+            $emailService->setTo($loginId);
 
             $messageService = new MessageService($emailService);
         }
 
         $messageService->send();
-
-        return redirect()->route('auth.customer.login-confirm-form' , $token);
     }
 
     public function loginConfirmForm($token){
@@ -114,22 +119,40 @@ class LoginRegisterController extends Controller
     }
 
     public function loginConfirm($token , LoginRegisterRequest $request){
-    
-        $inputs = $request->all();
-        $otp = Otp::where('token' , $token)->where('used' , '0')->where('created_at', '>=' , Carbon::now()->subMinute(5)->toDateTimeString())->first();
+
+        $inputs = $request->validated();
+
+        $otp = Otp::where('token' , $token)->where('used' , 0)->where('created_at', '>=' , Carbon::now()->subMinute(5)->toDateTimeString())->first();
 
         if(empty($otp)){
             return redirect()->route('auth.customer.login-confirm-form' , $token)->withErrors(['id'=>'آدرس وارد شده نامعتبر میباشد']);
         }
-            //if otp code not match
-        if($otp->otp_code !== $inputs['otp']){
-            return redirect()->route('auth.customer.login-confirm-form' , $token)->withErrors(['id'=>'کد وارد شده صحیح نمیباشد']);
 
+        $attemptsKey = 'otp-attempts:' . $token;
+        $attempts = (int) Cache::get($attemptsKey , 0);
+
+        if($attempts >= 5){
+            $otp->update(['used' => 1]);
+            Cache::forget($attemptsKey);
+            return redirect()->route('auth.customer.login-register-form')->withErrors(['id'=>'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفا دوباره درخواست کد کنید.']);
         }
+
+        $enteredCode = convertPersianToEnglish(convertArabicToEnglish((string) $inputs['otp']));
+
+        //if otp code not match
+        if(! Hash::check($enteredCode , $otp->otp_code)){
+            Cache::put($attemptsKey , $attempts + 1 , Carbon::now()->addMinutes(10));
+            return redirect()->route('auth.customer.login-confirm-form' , $token)->withErrors(['id'=>'کد وارد شده صحیح نمیباشد']);
+        }
+
+        Cache::forget($attemptsKey);
 
         //if everything is ok:
         $otp->update(['used' => 1]);
         $user = $otp->user()->first();
+        if(! $user){
+            return redirect()->route('auth.customer.login-register-form')->withErrors(['id'=>'کاربر مورد نظر یافت نشد']);
+        }
         if($otp->type == 0 && empty($user->mobile_verified_at)){
             $user->update(['mobile_verified_at' => Carbon::now()]);
         }elseif($otp->type == 1 && empty($user->email_verified_at)){
@@ -137,63 +160,39 @@ class LoginRegisterController extends Controller
         }
         Auth::login($user);
         return redirect()->route('customer.home');
-
-        
-
     }
 
     public function loginResendOtp($token){
-        $otp = Otp::where('token' , $token)->where('created_at' , '<=' , Carbon::now()->subMinute(5)->toDateTimeString())->first();
+        $otp = Otp::where('token' , $token)->where('used' , 0)->first();
 
         if(empty($otp)){
-            return redirect()->route('auth.customer.login-register-form' , $token)->withErrors(['id'=>'ادرس وارد شده نامعتبر است']);
+            return redirect()->route('auth.customer.login-register-form')->withErrors(['id'=>'ادرس وارد شده نامعتبر است']);
         }
-                // create otp code
-                $user = $otp->user()->first();
-                $otpCode = rand(111111 , 999999);
-                $token = Str::random(60);
-                $otpInputs = [
-                    'token' => $token,
-                    'user_id' => $user->id,
-                    'otp_code' => $otpCode,
-                    'login_id' => $otp->login_id,
-                    'type' => $otp->type
-                ];
-        
-                $otp = Otp::create($otpInputs);
-        
-                //send sms or email
-                if($otp->type == 0){
-                    //send sms
-        
-                    $smsService = new SmsService();
-                    $smsService->setFrom(Config::get('sms.otp_from'));
-                    $smsService->setTo(["0" . $user->mobile]);
-                    $smsService->setText("مجموعه آمازون \n کد تایید شما : $otpCode\n لغو11");
-                    $smsService->setIsFlash(true);
-        
-                    $messageService = new MessageService($smsService);
-                }
-                elseif($otp->type === 1){
-                    $emailService = new EmailService(); 
-                    $details = [
-                        'title' => 'ایمیل فعالسازی',
-                        'body' => "کد فعالسازی شما :$otpCode"
-                    ];
-                    $emailService->setDetails($details);
-                    $emailService->setFrom('noreply@example.com' , 'example');
-                    $emailService->setSubject('کد احراز هویت');
-                    $emailService->setTo($otp->login_id);
-        
-                    $messageService = new MessageService($emailService);
-                }
-        
-                $messageService->send();
-        
-                return redirect()->route('auth.customer.login-confirm-form' , $token);
-            
 
-        
+        $user = $otp->user()->first();
+        if(! $user){
+            return redirect()->route('auth.customer.login-register-form')->withErrors(['id'=>'کاربر مورد نظر یافت نشد']);
+        }
+
+        $type = $otp->type;
+        $loginId = $otp->login_id;
+
+        // the token can only be used once
+        Otp::where('user_id' , $user->id)->where('used' , 0)->update(['used' => 1]);
+
+        $otpCode = (string) random_int(100000 , 999999);
+        $token = Str::random(60);
+        Otp::create([
+            'token' => $token,
+            'user_id' => $user->id,
+            'otp_code' => Hash::make($otpCode),
+            'login_id' => $loginId,
+            'type' => $type
+        ]);
+
+        $this->sendOtpCode($type , $loginId , $otpCode , $user->mobile);
+
+        return redirect()->route('auth.customer.login-confirm-form' , $token);
     }
 
     public function logout(){
