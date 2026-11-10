@@ -12,7 +12,7 @@ class Compare extends Model
 {
     use HasFactory , SoftDeletes;
 
-    protected $guarded = ['id'];
+    protected $fillable = ['user_id'];
 
 
     public function user(){

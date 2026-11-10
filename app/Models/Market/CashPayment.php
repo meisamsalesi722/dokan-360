@@ -11,7 +11,7 @@ class CashPayment extends Model
 {
     use HasFactory ,SoftDeletes;
 
-    protected $guarded = ['id'];  
+    protected $fillable = ['amount', 'user_id', 'cash_receiver', 'pay_date', 'status'];
 
     protected $table = "product_cash_payments";
     public function payments(){

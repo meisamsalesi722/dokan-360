@@ -10,6 +10,8 @@ class City extends Model
 {
     use HasFactory;
 
+    protected $fillable = ['name', 'province_id'];
+
     public function addresses(){
         return $this->hasMany(Adress::class);
     }

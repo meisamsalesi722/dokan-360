@@ -11,6 +11,8 @@ class OrderItemSelectedAttribute extends Model
 {
     use HasFactory;
 
+    protected $fillable = ['order_item_id', 'category_attribute_id', 'category_value_id', 'value'];
+
     public function categoryAttribute(){
         return $this->belongsTo(CategoryAttribute::class);
     }

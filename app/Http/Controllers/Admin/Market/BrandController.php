@@ -41,7 +41,7 @@ class BrandController extends Controller
      */
     public function store(BrandRequest $request , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('logo')){
             $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'brand');
             $result = $imageService->createIndexAndSave($inputs['logo']);
@@ -87,7 +87,8 @@ class BrandController extends Controller
      */
     public function update(BrandRequest $request, Brand $brand ,ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
+        $currentImage = $request->input('currentImage');
         if($request->hasFile('logo')){
             if(!empty($brand->logo)){
                 $imageService->deleteDirectoryAndFiles($brand->logo['directory']);
@@ -100,9 +101,9 @@ class BrandController extends Controller
             }
             $inputs['logo'] = $result;
         }else{
-            if(isset($inputs['currentImage'])){
+            if($currentImage !== null){
                 $image = $brand->logo ; 
-                $image['currentImage'] = $inputs['currentImage'];
+                $image['currentImage'] = $currentImage;
                 $inputs['logo'] = $image;
             }
         }

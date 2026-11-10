@@ -49,7 +49,7 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         //fix time
         $lenth = strlen($request->published_at) - 3;
@@ -140,7 +140,8 @@ class ProductController extends Controller
      */
     public function update(ProductRequest $request, Product $product, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
+        $currentImage = $request->input('currentImage');
 
         $lenth = strlen($request->published_at) - 3;
         $realTimestampStart = substr($request->published_at, 0, $lenth);
@@ -148,12 +149,12 @@ class ProductController extends Controller
 
 
 
-        if ($request->hasFile('image') && isset($inputs['currentImage'])) {
+        if ($request->hasFile('image') && $currentImage !== null) {
             if (!empty($product->image)) {
                 $imageService->deleteDirectoryAndFiles($product->image['directory']);
             }
             $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'product');
-            $result = $imageService->createIndexAndSave($request->file('image'), $inputs['currentImage']);
+            $result = $imageService->createIndexAndSave($request->file('image'), $currentImage);
             $inputs['image'] = $result;
 
             if ($result === false) {
@@ -176,9 +177,9 @@ class ProductController extends Controller
             $inputs['image'] = $result;
 
         } else {
-            if (isset($inputs['currentImage']) && !empty($product->image)) {
+            if ($currentImage !== null && !empty($product->image)) {
                 $image = $product->image;
-                $image['currentImage'] = $inputs['currentImage'];
+                $image['currentImage'] = $currentImage;
                 $inputs['image'] = $image;
             }
         }

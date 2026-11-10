@@ -11,7 +11,7 @@ class TicketFile extends Model
 {
      use HasFactory , SoftDeletes;
 
-    protected $guarded = ['id'];
+    protected $fillable = ['ticket_id', 'user_id', 'file_path', 'file_size', 'file_type', 'status'];
 
     protected $table = 'ticket_files';
 

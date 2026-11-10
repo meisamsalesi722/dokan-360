@@ -11,7 +11,7 @@ class Payment extends Model
 {
     use HasFactory , SoftDeletes;
 
-    protected $guarded = ['id'];  
+    protected $fillable = ['amount', 'user_id', 'status', 'type', 'paymentable_id', 'paymentable_type'];
 
 
     protected $table = "product_payments";

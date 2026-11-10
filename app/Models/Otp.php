@@ -9,7 +9,7 @@ class Otp extends Model
 {
     use HasFactory;
 
-    protected $guarded= ['id'];
+    protected $fillable = ['token', 'user_id', 'otp_code', 'login_id', 'type', 'used', 'status'];
 
     public function user(){
         return $this->belongsTo(User::class);

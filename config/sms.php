@@ -1,8 +1,8 @@
 <?php 
 
 
-return [ 
-  'username' => '09928981633',
-  'password' => '@7FBL',
-  'otp_from' => '50002710081633'
+return [
+  'username' => env('SMS_USERNAME'),
+  'password' => env('SMS_PASSWORD'),
+  'otp_from' => env('SMS_OTP_FROM'),
 ];

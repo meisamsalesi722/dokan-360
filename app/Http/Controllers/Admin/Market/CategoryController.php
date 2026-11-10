@@ -41,7 +41,7 @@ class CategoryController extends Controller
      */
     public function store(CategoryRequest $request , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('image')){
             $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'product-category');
             $result = $imageService->createIndexAndSave($inputs['image']);
@@ -91,7 +91,8 @@ class CategoryController extends Controller
      */
     public function update(CategoryRequest $request, ProductCategory $productCategory , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
+        $currentImage = $request->input('currentImage');
         if($request->hasFile('image')){
             if(!empty($productCategory->image)){
                 $imageService->deleteDirectoryAndFiles($productCategory->image['directory']);
@@ -105,9 +106,9 @@ class CategoryController extends Controller
             $inputs['image'] = $result;
             
         }else{
-            if(isset($inputs['currentImage']) && !empty($productCategory->image)){
+            if($currentImage !== null && !empty($productCategory->image)){
                 $image = $productCategory->image;
-                $image['currentImage'] = $inputs['currentImage'];
+                $image['currentImage'] = $currentImage;
                 $inputs['image'] = $image;
             }
         }

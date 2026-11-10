@@ -80,7 +80,7 @@ class SettingController extends Controller
      */
     public function update(SettingRequest $request, Setting $setting, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
 
         if ($request->hasFile('logo')) {

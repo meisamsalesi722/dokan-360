@@ -116,7 +116,7 @@ class TicketController extends Controller
     public function answer(TicketRequest $request , Ticket $ticket){
 
         $ticketAdmin = auth()->user()->TicketAdmin;
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $inputs['subject'] = $ticket->subject;
         $inputs['description'] = $request->description;
         $inputs['seen'] = 1;

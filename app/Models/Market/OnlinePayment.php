@@ -10,7 +10,10 @@ class OnlinePayment extends Model
 {
     use HasFactory ,SoftDeletes;
 
-    protected $guarded = ['id'];  
+    protected $fillable = [
+        'amount', 'user_id', 'gateway', 'transaction_id',
+        'bank_first_responce', 'bank_second_responce', 'status',
+    ];
 
 
     protected $table = "product_online_payments";
