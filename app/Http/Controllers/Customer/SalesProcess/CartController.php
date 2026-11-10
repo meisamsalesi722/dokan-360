@@ -45,7 +45,7 @@ class CartController extends Controller
             $request->validate([
                 'color' => 'nullable|exists:product_colors,id',
                 'guarantee' => 'nullable|exists:guarantees,id',
-                'number' => 'numeric|min:1,max:5',
+                'number' => 'numeric|min:1|max:5',
             ]);
 
             $cartItems = CartItem::where('user_id' , auth()->user()->id)->where('product_id' ,$product->id)->get();

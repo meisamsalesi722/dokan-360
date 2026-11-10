@@ -33,6 +33,55 @@ class CartTest extends TestCase
         ]);
     }
 
+    public function test_cart_quantity_above_the_limit_is_rejected()
+    {
+        $user = User::factory()->create();
+        $product = $this->createProduct();
+
+        $this->actingAs($user)
+            ->post(route('customer.sales-process.add-to-cart', $product->slug), ['number' => 10])
+            ->assertSessionHasErrors('number');
+
+        $this->assertDatabaseMissing('cart_items', [
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+        ]);
+    }
+
+    public function test_cart_quantity_cannot_be_updated_above_the_limit()
+    {
+        $user = User::factory()->create();
+        $product = $this->createProduct();
+        $cartItem = CartItem::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'number' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('customer.sales-process.update-cart'), ['number' => [$cartItem->id => 10]])
+            ->assertSessionHasErrors('number.'.$cartItem->id);
+
+        $this->assertDatabaseHas('cart_items', ['id' => $cartItem->id, 'number' => 1]);
+    }
+
+    public function test_user_can_update_cart_quantity_within_the_limit()
+    {
+        $user = User::factory()->create();
+        $product = $this->createProduct();
+        $cartItem = CartItem::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'number' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('customer.sales-process.update-cart'), ['number' => [$cartItem->id => 3]])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('cart_items', ['id' => $cartItem->id, 'number' => 3]);
+    }
+
     public function test_user_can_remove_their_own_cart_item()
     {
         $user = User::factory()->create();

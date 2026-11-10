@@ -28,7 +28,7 @@ class PostalCode implements Rule
         $value = convertArabicToEnglish($value);
         $value = convertPersianToEnglish($value);
         $pattern = "/\b(?!(\d)\1{3})[13-9]{4}[1346-9][013-9]{5}\b/";
-        return preg_match($pattern , $value);
+        return (bool) preg_match($pattern , $value);
 
     }
 
