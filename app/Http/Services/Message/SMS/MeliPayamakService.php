@@ -2,6 +2,7 @@
 namespace App\Http\Services\Message\SMS;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 
 
 class MeliPayamakService
@@ -41,7 +42,7 @@ class MeliPayamakService
         $parameters['additionaldate'] = 2013 - 06 - 15; //For Example
         $parameters['additionaltext'] = "MyUserAdditionalText";
         $parameters['descriptions'] = "MyUserDescriptions";
-        echo $sms_client->AddContact($parameters)->AddContactResult;
+        Log::debug("AddContact", ["result" => $sms_client->AddContact($parameters)->AddContactResult]);
     }
 
 
@@ -59,7 +60,7 @@ class MeliPayamakService
         $parameters['isflash'] = false;
         $parameters['scheduleDateTime'] = "2013-06-15T16:50:45";
         $parameters['period'] = "Once";
-        echo $sms_client->AddSchedule($parameters)->AddScheduleResult;
+        Log::debug("AddSchedule", ["result" => $sms_client->AddSchedule($parameters)->AddScheduleResult]);
     }
 
 
@@ -71,7 +72,7 @@ class MeliPayamakService
         $parameters['username'] = "username";
         $parameters['password'] = "password";
 
-        echo $sms_client->GetCredit($parameters)->GetCreditResult;
+        Log::debug("GetCredit", ["result" => $sms_client->GetCredit($parameters)->GetCreditResult]);
     }
 
 
@@ -86,7 +87,7 @@ class MeliPayamakService
         $parameters['password'] = "pass";
         $parameters['isRead'] = false;
 
-        echo $sms_client->GetInboxCount($parameters)->GetInboxCountResult;
+        Log::debug("GetInboxCount", ["result" => $sms_client->GetInboxCount($parameters)->GetInboxCountResult]);
     }
 
 
@@ -101,7 +102,7 @@ class MeliPayamakService
         $parameters['from'] = "";
         $parameters['index'] = 0;
         $parameters['count'] = 10;
-        echo $sms_client->GetMessageStr($parameters)->GetMessageStrResult;
+        Log::debug("GetMessageStr", ["result" => $sms_client->GetMessageStr($parameters)->GetMessageStrResult]);
     }
 
     public function SendSimpleSms2SoapClient()
@@ -116,7 +117,7 @@ class MeliPayamakService
         $parameters['text'] = "تست";
         $parameters['isflash'] = false;
 
-        echo $sms_client->SendSimpleSMS2($parameters)->SendSimpleSMS2Result;
+        Log::debug("SendSimpleSMS2", ["result" => $sms_client->SendSimpleSMS2($parameters)->SendSimpleSMS2Result]);
     }
 
     // public function sendSmsNuSoap()
@@ -170,7 +171,8 @@ class MeliPayamakService
             }
            
         } catch (\SoapFault $ex) {
-            echo $ex->faultstring;
+            Log::error("SMS SOAP error: " . $ex->faultstring);
+            return false;
         }
     }
 }

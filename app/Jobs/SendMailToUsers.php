@@ -36,27 +36,25 @@ class SendMailToUsers implements ShouldQueue
      */
     public function handle()
     {
-                $users = User::whereNotNull('email')->get();
-                foreach($users as $user){
-            $emailService = new EmailService();     
-            $details = [
-                'title' => $this->email->subject,
-                'body' => $this->email->body
-            ];
-            $files = $this->email->files;
-            $filePath = [];
-            foreach ($files as $file) {
-                array_push($filePath , $file->file_path);
-            }
-            $emailService->setDetails($details);
-            $emailService->setFrom('noreply@example.com' , 'example');
-            $emailService->setSubject($this->email->subject);
-            $emailService->setTo($user->email);
-            $emailService->setEmailFiles($filePath);
+        $details = [
+            'title' => $this->email->subject,
+            'body' => $this->email->body,
+        ];
+        $filePath = $this->email->files()->pluck('file_path')->all();
 
-            $messageService = new MessageService($emailService);
-            
-            $messageService->send(); 
-        }
+        User::whereNotNull('email')
+            ->select('id', 'email')
+            ->chunkById(200, function ($users) use ($details, $filePath) {
+                foreach ($users as $user) {
+                    $emailService = new EmailService();
+                    $emailService->setDetails($details);
+                    $emailService->setFrom('noreply@example.com', 'example');
+                    $emailService->setSubject($this->email->subject);
+                    $emailService->setTo($user->email);
+                    $emailService->setEmailFiles($filePath);
+
+                    (new MessageService($emailService))->send();
+                }
+            });
     }
 }

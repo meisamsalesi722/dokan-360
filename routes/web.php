@@ -481,6 +481,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
 
 });
 
+Route::get('login', fn () => redirect()->route('auth.customer.login-register-form'));
+
 Route::namespace('Auth')->group(function(){
     Route::get('login-register' , [LoginRegisterController::class , 'loginRegisterForm'])->name('auth.customer.login-register-form');
     Route::middleware('throttle:customer-login-register-limiter')->post('login-register' , [LoginRegisterController::class , 'loginRegister'])->name('auth.customer.login-register');

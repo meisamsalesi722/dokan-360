@@ -36,33 +36,30 @@ $mostVisitedProducts = Product::with('colors')
     }
 
 
-    public function products(Request $request , ProductCategory $category)
+    public function products(Request $request, ?ProductCategory $category = null)
     {
-        
-    //    if($category->products->isNotEmpty()){
-    //         $productModel = $category->products();
-    //     // dd('hi');
-    // }else{
-    //     $productModel = new Product();
-    //     // dd('hi 1');
-    //    }
-    $categoryIds = collect([$category->id]);
+        $categoryIds = collect();
 
-$findChildren = function ($categoryId) use (&$findChildren, &$categoryIds) {
+        if ($category) {
+            $categoryIds->push($category->id);
 
-    $children = ProductCategory::where('parent_id', $categoryId)
-        ->pluck('id');
+            $findChildren = function ($categoryId) use (&$findChildren, &$categoryIds) {
+                $children = ProductCategory::where('parent_id', $categoryId)->pluck('id');
 
-    foreach ($children as $childId) {
-        $categoryIds->push($childId);
+                foreach ($children as $childId) {
+                    $categoryIds->push($childId);
+                    $findChildren($childId);
+                }
+            };
 
-        $findChildren($childId);
-    }
-};
+            $findChildren($category->id);
+        }
 
-$findChildren($category->id);
+        $productModel = Product::query();
 
-$productModel = Product::whereIn('category_id', $categoryIds);
+        if ($categoryIds->isNotEmpty()) {
+            $productModel->whereIn('category_id', $categoryIds);
+        }
 
         //get brands
         $brands = Brand::all();
@@ -103,18 +100,22 @@ $productModel = Product::whereIn('category_id', $categoryIds);
             $query = $productModel->orderBy($column, $direction);
         }
         //apply filter for price range
-        $products = $request->min_price && $request->max_price ? $query->wherebetween('price', [$request->min_price, $request->max_price]) : $query->when($request->min_price, function ($query) use ($request) {
-            $query->where('price', '>=', $request->min_price)->get();
-        })->when($request->max_price, function ($query) use ($request) {
-            $query->where('price', '<=', $request->max_price)->get();
-        })->when(!($request->min_price && $request->max_price), function ($query) {
-            $query->get();
-        });
+        if ($request->filled('min_price') && $request->filled('max_price')) {
+            $query->whereBetween('price', [$request->min_price, $request->max_price]);
+        } else {
+            if ($request->filled('min_price')) {
+                $query->where('price', '>=', $request->min_price);
+            }
+            if ($request->filled('max_price')) {
+                $query->where('price', '<=', $request->max_price);
+            }
+        }
 
-        $products = $products->when($request->brands , function() use ($request , $products){
-            $products->whereIn('brand_id' , $request->brands);
-        });
-        $products = $products->paginate(12);
+        if ($request->filled('brands')) {
+            $query->whereIn('brand_id', (array) $request->brands);
+        }
+
+        $products = $query->paginate(12);
         $products->appends($request->query());
         
 

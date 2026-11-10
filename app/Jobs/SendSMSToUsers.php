@@ -38,17 +38,18 @@ class SendSMSToUsers implements ShouldQueue
      */
     public function handle()
     {
-        $users = User::whereNotNull('mobile')->get();
-        foreach ($users as $user) {
-             $smsService = new SmsService();
-            $smsService->setFrom(Config::get('sms.otp_from'));
-            $smsService->setTo(["0" . $user->mobile]);
-            $smsService->setText($this->sms->body);
-            $smsService->setIsFlash(true);
-            
-            $messageService = new MessageService($smsService);
-            $messageService->send();
-        }
-        
+        User::whereNotNull('mobile')
+            ->select('id', 'mobile')
+            ->chunkById(200, function ($users) {
+                foreach ($users as $user) {
+                    $smsService = new SmsService();
+                    $smsService->setFrom(Config::get('sms.otp_from'));
+                    $smsService->setTo(["0" . $user->mobile]);
+                    $smsService->setText($this->sms->body);
+                    $smsService->setIsFlash(true);
+
+                    (new MessageService($smsService))->send();
+                }
+            });
     }
 }
