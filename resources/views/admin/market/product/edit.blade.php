@@ -437,7 +437,6 @@ function loadAttributes() {
             method: 'GET',
             success: function (data) {
               data.forEach(function (attr) {
-                console.log(attr);
 
                 var inputs = ` <section class="row" id="copy-p">
                     <section class="col-6 col-md-3">

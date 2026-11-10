@@ -10,7 +10,6 @@
   <script>
     let notificationDropdown = document.getElementById('header-notification-toggle')
     notificationDropdown.addEventListener('click' , function(){
-      console.log('yes')
 
       $.ajax({
         type : "POST",
@@ -18,7 +17,6 @@
         data : {_token: "{{ csrf_token() }}"},
 
         success:function(){
-          console.log('yes'),
           $('#badge-hide').addClass('d-none')
         }
       })
