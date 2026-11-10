@@ -76,9 +76,18 @@
                   </a>
                   <div class="dropdown-menu" aria-label="dropdownMenuLink">
                     <a href="{{ route('admin.market.order.show' , $order->id) }}" class="dropdown-item text-right"><i class="fa fa-images"></i>مشاهده فاکتور</a>
-                    <a href="{{ route('admin.market.order.changeSendStatus' , $order->id) }}" class="dropdown-item text-right"><i class="fa fa-list-ul"></i> تغییر وضعیت ارسال</a>
-                    <a href="{{ route('admin.market.order.changeOrderStatus' , $order->id) }}" class="dropdown-item text-right"><i class="fa fa-edit"></i> تغییر وضعیت سفارش</a>
-                    <a href="{{ route('admin.market.order.cancelOrder' , $order->id) }}" class="dropdown-item text-right"><i class="fa fa-window-close"></i> باطل کردن سفارش</a>
+                    <form action="{{ route('admin.market.order.changeSendStatus' , $order->id) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="dropdown-item text-right"><i class="fa fa-list-ul"></i> تغییر وضعیت ارسال</button>
+                    </form>
+                    <form action="{{ route('admin.market.order.changeOrderStatus' , $order->id) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="dropdown-item text-right"><i class="fa fa-edit"></i> تغییر وضعیت سفارش</button>
+                    </form>
+                    <form action="{{ route('admin.market.order.cancelOrder' , $order->id) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="dropdown-item text-right"><i class="fa fa-window-close"></i> باطل کردن سفارش</button>
+                    </form>
                   </div>
                 </div>
               </td>

@@ -67,14 +67,22 @@
             <i class="fa fa-tools"></i>عملیات
             </a>
             <div class="dropdown-menu" aria-label="dropdownMenuLink">
-            <a href="{{ route('admin.market.payment.canceled', $payment->id) }}"
-              class="dropdown-item text-right"><i class="fa fa-window-close "></i> باطل کردن </a>
-            <a href="{{ route('admin.market.payment.returned', $payment->id) }}"
-              class="dropdown-item text-right"><i class="fa fa-undo "></i> برگرداندن </a>
-            <a href="{{ route('admin.market.payment.payed', $payment->id) }}"
-              class="dropdown-item text-right"><i class="fa fa-check"></i> پرداخت شده </a>
-            <a href="{{ route('admin.market.payment.notPayed', $payment->id) }}"
-              class="dropdown-item text-right"><i class="fa fa-edit"></i> پرداخت نشده </a>
+            <form action="{{ route('admin.market.payment.canceled', $payment->id) }}" method="POST" class="d-inline">
+              @csrf
+              <button type="submit" class="dropdown-item text-right"><i class="fa fa-window-close "></i> باطل کردن </button>
+            </form>
+            <form action="{{ route('admin.market.payment.returned', $payment->id) }}" method="POST" class="d-inline">
+              @csrf
+              <button type="submit" class="dropdown-item text-right"><i class="fa fa-undo "></i> برگرداندن </button>
+            </form>
+            <form action="{{ route('admin.market.payment.payed', $payment->id) }}" method="POST" class="d-inline">
+              @csrf
+              <button type="submit" class="dropdown-item text-right"><i class="fa fa-check"></i> پرداخت شده </button>
+            </form>
+            <form action="{{ route('admin.market.payment.notPayed', $payment->id) }}" method="POST" class="d-inline">
+              @csrf
+              <button type="submit" class="dropdown-item text-right"><i class="fa fa-edit"></i> پرداخت نشده </button>
+            </form>
             </div>
             </div>
             </td>

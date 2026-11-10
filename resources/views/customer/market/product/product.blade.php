@@ -771,11 +771,11 @@ $amazingSale = $product->activeAmazingSales();
 
 <script>
         $('.product-add-to-favorite button').click(function(){
-          alert('hi')
             var url = $(this).attr('data-url');
             var element = $(this);
             $.ajax({
                 url : url,
+                type : 'POST',
                 success : function(result){
                     if(result.status == 1){
                         $(element).children().addClass('text-danger');
@@ -804,6 +804,7 @@ $amazingSale = $product->activeAmazingSales();
         var element = $(this);
         $.ajax({
             url : url,
+            type : 'POST',
             success : function(result){
                 if(result.status == 1){
                     $(element).html('<i class="fa fa-heart text-danger"></i> حذف از علاقه مندی ها');
@@ -833,6 +834,7 @@ $amazingSale = $product->activeAmazingSales();
         var element = $(this);
         $.ajax({
             url : url,
+            type : 'POST',
             success : function(result){
                 if(result.status == 1){
                     $(element).html('<i class="fa fa-exchange-alt text-danger"></i> حذف از مقایسه');

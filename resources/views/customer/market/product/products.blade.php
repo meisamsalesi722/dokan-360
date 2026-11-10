@@ -139,6 +139,7 @@
             var element = $(this);
             $.ajax({
                 url : url,
+                type : 'POST',
                 success : function(result){
                     if(result.status == 1){;
                         $(element).children().addClass('text-danger');

@@ -44,7 +44,7 @@
             <section class="login-btn d-grid g-2"><button class="btn btn-danger">تایید</button></section>
 
             <section id="recend-otp" class="d-none">
-              <a href="{{ route('auth.customer.login-resend-otp' , $otp->token) }}" class="text-decoration-none text-primary">دریافت مجدد کد تایید</a>
+              <button type="submit" formaction="{{ route('auth.customer.login-resend-otp' , $otp->token) }}" formmethod="post" class="btn btn-link p-0 text-decoration-none text-primary">دریافت مجدد کد تایید</button>
             </section>
             <section id="timer"></section>
         </section>

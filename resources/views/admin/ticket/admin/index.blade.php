@@ -48,9 +48,12 @@
              <td>{{$admin->fullName}}</td>
               <td>{{$admin->email}}</td>
               <td class="width-16-rem text-left">
-                <a href="{{route('admin.ticket.admin.set' , $admin->id)}}" class="btn btn-{{$admin->ticketAdmin == null ? 'success' : 'danger'}} btn-sm"><i class="fas fa-{{$admin->ticketAdmin == null ? 'check' : 'close'}}"></i> 
-              {{$admin->ticketAdmin == null ? ' اضافه ' : ' حذف '}}
-              </a>
+                <form action="{{route('admin.ticket.admin.set' , $admin->id)}}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-{{$admin->ticketAdmin == null ? 'success' : 'danger'}} btn-sm"><i class="fas fa-{{$admin->ticketAdmin == null ? 'check' : 'close'}}"></i>
+                    {{$admin->ticketAdmin == null ? ' اضافه ' : ' حذف '}}
+                  </button>
+                </form>
               </td>
             </tr>
             

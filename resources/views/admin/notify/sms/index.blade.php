@@ -58,7 +58,10 @@
               <td class="width-16-rem text-left">
                 
                 <a href="{{route('admin.notify.sms.edit' , $single_sms->id)}}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> ویرایش</a>
-                <a href="{{route('admin.notify.sms.send-sms' , $single_sms)}}" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> ارسال</a>
+                <form action="{{route('admin.notify.sms.send-sms' , $single_sms)}}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> ارسال</button>
+                </form>
 
                 <form class="d-inline" action="{{route('admin.notify.sms.destroy', $single_sms->id)}}" method="post">
                   @csrf
@@ -93,7 +96,8 @@
         
         $.ajax({
           url : url,
-          type : "GET",
+          type : "POST",
+          data : {_token : "{{ csrf_token() }}"},
           success : function(response){
             if(response.status == true ){
               if(response.checked == true){

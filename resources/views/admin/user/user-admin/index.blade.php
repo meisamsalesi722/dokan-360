@@ -117,7 +117,8 @@
         
         $.ajax({
           url : url,
-          type : "GET",
+          type : "POST",
+          data : {_token : "{{ csrf_token() }}"},
           success : function(response){
             if(response.status == true || response.activation == true){
               if(response.checked == true){

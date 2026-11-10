@@ -59,7 +59,10 @@
                 
                 <a href="{{route('admin.notify.email-file.index' , $email->id)}}" class="btn btn-warning btn-sm"><i class="fa fa-file"></i> فایل های ضمیمه شده </a>
                 <a href="{{route('admin.notify.email.edit' , $email->id)}}" class="btn btn-info btn-sm"><i class="fa fa-edit"></i> ویرایش</a>
-                <a href="{{route('admin.notify.email.send-mail' , $email)}}" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> ارسال</a>
+                <form action="{{route('admin.notify.email.send-mail' , $email)}}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-edit"></i> ارسال</button>
+                </form>
                 <form class="d-inline" action="{{route('admin.notify.email.destroy', $email->id)}}" method="post">
                   @csrf
                   {{method_field('delete')}}
@@ -96,7 +99,8 @@
         
         $.ajax({
           url : url,
-          type : "GET",
+          type : "POST",
+          data : {_token : "{{ csrf_token() }}"},
           success : function(response){
             if(response.status == true ){
               if(response.checked == true){

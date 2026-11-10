@@ -16,13 +16,13 @@ class FavoriteTest extends TestCase
         $product = $this->createProduct();
         $url = route('customer.market.product.add-to-favorite', $product->slug);
 
-        $this->actingAs($user)->get($url)->assertOk()->assertJson(['status' => 1]);
+        $this->actingAs($user)->post($url)->assertOk()->assertJson(['status' => 1]);
         $this->assertDatabaseHas('product_user', [
             'user_id' => $user->id,
             'product_id' => $product->id,
         ]);
 
-        $this->actingAs($user)->get($url)->assertOk()->assertJson(['status' => 2]);
+        $this->actingAs($user)->post($url)->assertOk()->assertJson(['status' => 2]);
         $this->assertDatabaseMissing('product_user', [
             'user_id' => $user->id,
             'product_id' => $product->id,
@@ -33,7 +33,7 @@ class FavoriteTest extends TestCase
     {
         $product = $this->createProduct();
 
-        $this->get(route('customer.market.product.add-to-favorite', $product->slug))
+        $this->post(route('customer.market.product.add-to-favorite', $product->slug))
             ->assertOk()
             ->assertJson(['status' => 3]);
     }

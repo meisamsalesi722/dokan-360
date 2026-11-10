@@ -88,8 +88,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/edit/{productCategory}' , [CategoryController::class , 'edit'])->name('admin.market.category.edit');
             Route::put('/update/{productCategory}' , [CategoryController::class , 'update'])->name('admin.market.category.update');
             Route::delete('/destroy/{productCategory}' , [CategoryController::class , 'destroy'])->name('admin.market.category.destroy');
-            Route::get('/status/{productCategory}' , [CategoryController::class , 'status'])->name('admin.market.category.status');
-            Route::get('/show_in_menu/{productCategory}' , [CategoryController::class , 'show_in_menu'])->name('admin.market.category.show_in_menu');
+            Route::post('/status/{productCategory}' , [CategoryController::class , 'status'])->name('admin.market.category.status');
+            Route::post('/show_in_menu/{productCategory}' , [CategoryController::class , 'show_in_menu'])->name('admin.market.category.show_in_menu');
 
         });
 
@@ -107,8 +107,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
         Route::prefix('comment')->group(function(){
             Route::get('/' , [CommentController::class , 'index'])->name('admin.market.comment.index');
             Route::get('/show/{comment}' , [CommentController::class , 'show'])->name('admin.market.comment.show');
-            Route::get('/status/{comment}' , [CommentController::class , 'status'])->name('admin.market.comment.status');
-            Route::get('/approved/{comment}' , [CommentController::class , 'approved'])->name('admin.market.comment.approved');
+            Route::post('/status/{comment}' , [CommentController::class , 'status'])->name('admin.market.comment.status');
+            Route::post('/approved/{comment}' , [CommentController::class , 'approved'])->name('admin.market.comment.approved');
             Route::post('/answer/{comment}' , [CommentController::class , 'answer'])->name('admin.market.comment.answer');
         });
 
@@ -120,7 +120,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/edit/{delivery}' , [DeliveryController::class , 'edit'])->name('admin.market.delivery.edit');
             Route::put('/update/{delivery}' , [DeliveryController::class , 'update'])->name('admin.market.delivery.update');
             Route::delete('/destroy/{delivery}' , [DeliveryController::class , 'destroy'])->name('admin.market.delivery.destroy');
-            Route::get('/status/{delivery}' , [DeliveryController::class , 'status'])->name('admin.market.delivery.status');
+            Route::post('/status/{delivery}' , [DeliveryController::class , 'status'])->name('admin.market.delivery.status');
 
         });
 
@@ -160,9 +160,9 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/returned' , [OrderController::class , 'returned'])->name('admin.market.order.returned');
             Route::get('/show/{order}' , [OrderController::class , 'show'])->name('admin.market.order.show');
             Route::get('/show/{order}/detail' , [OrderController::class , 'detail'])->name('admin.market.order.show.detail');
-            Route::get('/change-send-status/{order}' , [OrderController::class , 'changeSendStatus'])->name('admin.market.order.changeSendStatus');
-            Route::get('/change-order-status/{order}' , [OrderController::class , 'changeOrderStatus'])->name('admin.market.order.changeOrderStatus');
-            Route::get('/cancel-order/{order}' , [OrderController::class , 'cancelOrder'])->name('admin.market.order.cancelOrder');
+            Route::post('/change-send-status/{order}' , [OrderController::class , 'changeSendStatus'])->name('admin.market.order.changeSendStatus');
+            Route::post('/change-order-status/{order}' , [OrderController::class , 'changeOrderStatus'])->name('admin.market.order.changeOrderStatus');
+            Route::post('/cancel-order/{order}' , [OrderController::class , 'cancelOrder'])->name('admin.market.order.cancelOrder');
         });
 
         //payment
@@ -171,10 +171,10 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/online' , [PaymentController::class , 'online'])->name('admin.market.payment.online');
             Route::get('/offline' , [PaymentController::class , 'offline'])->name('admin.market.payment.offline');
             Route::get('/cash' , [PaymentController::class , 'cash'])->name('admin.market.payment.cash');
-            Route::get('/canceled/{payment}' , [PaymentController::class , 'canceled'])->name('admin.market.payment.canceled');
-            Route::get('/returned/{payment}' , [PaymentController::class , 'returned'])->name('admin.market.payment.returned');
-            Route::get('/payed/{payment}' , [PaymentController::class , 'payed'])->name('admin.market.payment.payed');
-            Route::get('/notPayed/{payment}' , [PaymentController::class , 'notPayed'])->name('admin.market.payment.notPayed');
+            Route::post('/canceled/{payment}' , [PaymentController::class , 'canceled'])->name('admin.market.payment.canceled');
+            Route::post('/returned/{payment}' , [PaymentController::class , 'returned'])->name('admin.market.payment.returned');
+            Route::post('/payed/{payment}' , [PaymentController::class , 'payed'])->name('admin.market.payment.payed');
+            Route::post('/notPayed/{payment}' , [PaymentController::class , 'notPayed'])->name('admin.market.payment.notPayed');
             Route::get('/show/{payment}' , [PaymentController::class , 'show'])->name('admin.market.payment.show');
         });
         //product
@@ -258,15 +258,15 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                     Route::get('/edit/{postCategory}' , [ContentCategoryController::class , 'edit'])->name('admin.content.category.edit');
                     Route::put('/update/{postCategory}' , [ContentCategoryController::class , 'update'])->name('admin.content.category.update');
                     Route::delete('/destroy/{postCategory}' , [ContentCategoryController::class , 'destroy'])->name('admin.content.category.destroy');
-                    Route::get('/status/{postCategory}' , [ContentCategoryController::class , 'status'])->name('admin.content.category.status');
+                    Route::post('/status/{postCategory}' , [ContentCategoryController::class , 'status'])->name('admin.content.category.status');
                 });
 
                 //comment
                 Route::prefix('comment')->group(function(){
                 Route::get('/' , [ContentCommentController::class , 'index'])->name('admin.content.comment.index');
                 Route::get('/show/{comment}' , [ContentCommentController::class , 'show'])->name('admin.content.comment.show');
-                Route::get('/status/{comment}' , [ContentCommentController::class , 'status'])->name('admin.content.comment.status');
-                Route::get('/approved/{comment}' , [ContentCommentController::class , 'approved'])->name('admin.content.comment.approved');
+                Route::post('/status/{comment}' , [ContentCommentController::class , 'status'])->name('admin.content.comment.status');
+                Route::post('/approved/{comment}' , [ContentCommentController::class , 'approved'])->name('admin.content.comment.approved');
                 Route::post('/answer/{comment}' , [ContentCommentController::class , 'answer'])->name('admin.content.comment.answer');
     
                 });
@@ -279,7 +279,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                     Route::get('/edit/{banner}' , [BannerController::class , 'edit'])->name('admin.content.banner.edit');
                     Route::put('/update/{banner}' , [BannerController::class , 'update'])->name('admin.content.banner.update');
                     Route::delete('/destroy/{banner}' , [BannerController::class , 'destroy'])->name('admin.content.banner.destroy');
-                    Route::get('/status/{banner}' , [BannerController::class , 'status'])->name('admin.content.banner.status');
+                    Route::post('/status/{banner}' , [BannerController::class , 'status'])->name('admin.content.banner.status');
                     
                 });
                 //faq
@@ -290,7 +290,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                 Route::get('/edit/{faq}' , [FAQController::class , 'edit'])->name('admin.content.faq.edit');
                 Route::put('/update/{faq}' , [FAQController::class , 'update'])->name('admin.content.faq.update');
                 Route::delete('/destroy/{faq}' , [FAQController::class , 'destroy'])->name('admin.content.faq.destroy');
-                Route::get('/status/{faq}' , [FAQController::class , 'status'])->name('admin.content.faq.status');
+                Route::post('/status/{faq}' , [FAQController::class , 'status'])->name('admin.content.faq.status');
 
                 });
                 //menu
@@ -301,7 +301,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                 Route::get('/edit/{menu}' , [MenuController::class , 'edit'])->name('admin.content.menu.edit');
                 Route::put('/update/{menu}' , [MenuController::class , 'update'])->name('admin.content.menu.update');
                 Route::delete('/destroy/{menu}' , [MenuController::class , 'destroy'])->name('admin.content.menu.destroy');
-                Route::get('/status/{menu}' , [MenuController::class , 'status'])->name('admin.content.menu.status');
+                Route::post('/status/{menu}' , [MenuController::class , 'status'])->name('admin.content.menu.status');
                 
             });
 
@@ -313,7 +313,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                 Route::get('/edit/{page}' , [PageController::class , 'edit'])->name('admin.content.page.edit');
                 Route::put('/update/{page}' , [PageController::class , 'update'])->name('admin.content.page.update');
                 Route::delete('/destroy/{page}' , [PageController::class , 'destroy'])->name('admin.content.page.destroy');
-                Route::get('/status/{page}' , [PageController::class , 'status'])->name('admin.content.page.status');
+                Route::post('/status/{page}' , [PageController::class , 'status'])->name('admin.content.page.status');
 
             });
                 //post
@@ -324,8 +324,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                 Route::get('/edit/{post}' , [PostController::class , 'edit'])->name('admin.content.post.edit');
                 Route::put('/update/{post}' , [PostController::class , 'update'])->name('admin.content.post.update');
                 Route::delete('/destroy/{post}' , [PostController::class , 'destroy'])->name('admin.content.post.destroy');
-                Route::get('/status/{post}' , [PostController::class , 'status'])->name('admin.content.post.status');
-                Route::get('/commentable/{post}' , [PostController::class , 'commentable'])->name('admin.content.post.commentable');
+                Route::post('/status/{post}' , [PostController::class , 'status'])->name('admin.content.post.status');
+                Route::post('/commentable/{post}' , [PostController::class , 'commentable'])->name('admin.content.post.commentable');
 
             });
 
@@ -342,8 +342,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                     Route::get('/edit/{user}' , [UserAdminController::class , 'edit'])->name('admin.user.user-admin.edit');
                     Route::put('/update/{user}' , [UserAdminController::class , 'update'])->name('admin.user.user-admin.update');
                     Route::delete('/destroy/{user}' , [UserAdminController::class , 'destroy'])->name('admin.user.user-admin.destroy');
-                    Route::get('/status/{user}' , [UserAdminController::class , 'status'])->name('admin.user.user-admin.status');
-                    Route::get('/activation/{user}' , [UserAdminController::class , 'activation'])->name('admin.user.user-admin.activation');
+                    Route::post('/status/{user}' , [UserAdminController::class , 'status'])->name('admin.user.user-admin.status');
+                    Route::post('/activation/{user}' , [UserAdminController::class , 'activation'])->name('admin.user.user-admin.activation');
                     Route::get('/roles/{user}' , [UserAdminController::class , 'roles'])->name('admin.user.user-admin.roles');
                     Route::post('/roles/{user}/store/' , [UserAdminController::class , 'rolesStore'])->name('admin.user.user-admin.roles.store');
                     Route::get('/permissions/{user}' , [UserAdminController::class , 'permissions'])->name('admin.user.user-admin.permissions');
@@ -358,8 +358,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
                     Route::get('/edit/{customer}' , [CustomerController::class , 'edit'])->name('admin.user.customer.edit');
                     Route::put('/update/{customer}' , [CustomerController::class , 'update'])->name('admin.user.customer.update');
                     Route::delete('/destroy/{customer}' , [CustomerController::class , 'destroy'])->name('admin.user.customer.destroy');
-                    Route::get('/status/{customer}' , [CustomerController::class , 'status'])->name('admin.user.customer.status');
-                    Route::get('/activation/{customer}' , [CustomerController::class , 'activation'])->name('admin.user.customer.activation');
+                    Route::post('/status/{customer}' , [CustomerController::class , 'status'])->name('admin.user.customer.status');
+                    Route::post('/activation/{customer}' , [CustomerController::class , 'activation'])->name('admin.user.customer.activation');
                 });
                 //role
                 Route::prefix('role')->group(function(){
@@ -393,8 +393,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/edit/{email}' , [EmailController::class , 'edit'])->name('admin.notify.email.edit');
             Route::put('/update/{email}' , [EmailController::class , 'update'])->name('admin.notify.email.update');
             Route::delete('/destroy/{email}' , [EmailController::class , 'destroy'])->name('admin.notify.email.destroy');
-            Route::get('/status/{email}' , [EmailController::class , 'status'])->name('admin.notify.email.status');
-            Route::get('/send-mail/{email}' , [EmailController::class , 'sendMail'])->name('admin.notify.email.send-mail');
+            Route::post('/status/{email}' , [EmailController::class , 'status'])->name('admin.notify.email.status');
+            Route::post('/send-mail/{email}' , [EmailController::class , 'sendMail'])->name('admin.notify.email.send-mail');
 
         });
         //Email-fail
@@ -405,7 +405,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/edit/{file}' , [EmailFileController::class , 'edit'])->name('admin.notify.email-file.edit');
             Route::put('/update/{file}' , [EmailFileController::class , 'update'])->name('admin.notify.email-file.update');
             Route::delete('/destroy/{file}' , [EmailFileController::class , 'destroy'])->name('admin.notify.email-file.destroy');
-            Route::get('/status/{file}' , [EmailFileController::class , 'status'])->name('admin.notify.email-file.status');
+            Route::post('/status/{file}' , [EmailFileController::class , 'status'])->name('admin.notify.email-file.status');
 
         });
         //sms
@@ -416,8 +416,8 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
             Route::get('/edit/{sms}' , [SMSController::class , 'edit'])->name('admin.notify.sms.edit');
             Route::put('/update/{sms}' , [SMSController::class , 'update'])->name('admin.notify.sms.update');
             Route::delete('/destroy/{sms}' , [SMSController::class , 'destroy'])->name('admin.notify.sms.destroy');
-            Route::get('/status/{sms}' , [SMSController::class , 'status'])->name('admin.notify.sms.status');
-            Route::get('/send-sms/{sms}' , [SMSController::class , 'sendSMS'])->name('admin.notify.sms.send-sms');
+            Route::post('/status/{sms}' , [SMSController::class , 'status'])->name('admin.notify.sms.status');
+            Route::post('/send-sms/{sms}' , [SMSController::class , 'sendSMS'])->name('admin.notify.sms.send-sms');
 
         });
 
@@ -433,7 +433,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
            Route::get('/edit/{ticketCategory}', [TicketCategoryController::class, 'edit'])->name('admin.ticket.category.edit');
            Route::put('/update/{ticketCategory}', [TicketCategoryController::class, 'update'])->name('admin.ticket.category.update');
            Route::delete('/destroy/{ticketCategory}', [TicketCategoryController::class, 'destroy'])->name('admin.ticket.category.destroy');
-           Route::get('/status/{ticketCategory}', [TicketCategoryController::class, 'status'])->name('admin.ticket.category.status');
+           Route::post('/status/{ticketCategory}', [TicketCategoryController::class, 'status'])->name('admin.ticket.category.status');
 
    });
 
@@ -446,14 +446,14 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
            Route::get('/edit/{ticketPriority}', [TicketPriorityController::class, 'edit'])->name('admin.ticket.priority.edit');
            Route::put('/update/{ticketPriority}', [TicketPriorityController::class, 'update'])->name('admin.ticket.priority.update');
            Route::delete('/destroy/{ticketPriority}', [TicketPriorityController::class, 'destroy'])->name('admin.ticket.priority.destroy');
-           Route::get('/status/{ticketPriority}', [TicketPriorityController::class, 'status'])->name('admin.ticket.priority.status');
+           Route::post('/status/{ticketPriority}', [TicketPriorityController::class, 'status'])->name('admin.ticket.priority.status');
 
    });
 
  //admin
         Route::prefix('admin')->group(function(){
            Route::get('/', [TicketAdminController::class, 'index'])->name('admin.ticket.admin.index');
-           Route::get('set/{admin}', [TicketAdminController::class, 'set'])->name('admin.ticket.admin.set');
+           Route::post('set/{admin}', [TicketAdminController::class, 'set'])->name('admin.ticket.admin.set');
 
 
    });
@@ -465,7 +465,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
        Route::get('/close-tickets', [TicketController::class, 'closeTickets'])->name('admin.ticket.closeTickets');
        Route::get('/show/{ticket}', [TicketController::class, 'show'])->name('admin.ticket.show');
        Route::post('/answer/{ticket}', [TicketController::class, 'answer'])->name('admin.ticket.answer');
-       Route::get('/change/{ticket}', [TicketController::class, 'change'])->name('admin.ticket.change');
+       Route::post('/change/{ticket}', [TicketController::class, 'change'])->name('admin.ticket.change');
        
    });
 
@@ -488,7 +488,7 @@ Route::namespace('Auth')->group(function(){
     Route::middleware('throttle:customer-login-register-limiter')->post('login-register' , [LoginRegisterController::class , 'loginRegister'])->name('auth.customer.login-register');
     Route::get('login-confirm/{token}' , [LoginRegisterController::class , 'loginConfirmForm'])->name('auth.customer.login-confirm-form');
     Route::middleware('throttle:customer-login-confirm-otp-limiter')->post('login-confirm/{token}' , [LoginRegisterController::class , 'loginConfirm'])->name('auth.customer.login-confirm');
-    Route::middleware('throttle:customer-login-resend-otp-limiter')->get('login-resend-otp/{token}' , [LoginRegisterController::class , 'loginResendOtp'])->name('auth.customer.login-resend-otp');
+    Route::middleware('throttle:customer-login-resend-otp-limiter')->post('login-resend-otp/{token}' , [LoginRegisterController::class , 'loginResendOtp'])->name('auth.customer.login-resend-otp');
     Route::post('logout' , [LoginRegisterController::class , 'logout'])->name('auth.customer.logout');
 
 
@@ -503,8 +503,8 @@ Route::namespace('Market')->group(function(){
     Route::get('product/{product:slug}' , [MarketProductController::class , 'product'])->name('customer.market.product');
     Route::post('/add-comment/{product:slug}', [MarketProductController::class, 'addComment'])->name('customer.market.addCcomment');
     Route::post('/add-rate/{product:slug}', [MarketProductController::class, 'addRate'])->name('customer.market.addRate');
-    Route::get('/add-to-favorite/{product:slug}', [MarketProductController::class, 'addToFavorite'])->name('customer.market.product.add-to-favorite');
-    Route::get('/add-to-compare/{product:slug}', [MarketProductController::class, 'addToCompare'])->name('customer.market.product.add-to-compare');
+    Route::post('/add-to-favorite/{product:slug}', [MarketProductController::class, 'addToFavorite'])->name('customer.market.product.add-to-favorite');
+    Route::post('/add-to-compare/{product:slug}', [MarketProductController::class, 'addToCompare'])->name('customer.market.product.add-to-compare');
     Route::delete('/remove-compare/{product:slug}', [MarketProductController::class, 'removeCompare'])->name('customer.market.product.remove-compare');
 
 });

@@ -113,7 +113,8 @@
         
         $.ajax({
           url : url,
-          type : "GET",
+          type : "POST",
+          data : {_token : "{{ csrf_token() }}"},
           success : function(response){
             if(response.status == true){
               if(response.checked == true){
@@ -190,7 +191,8 @@
         
         $.ajax({
           url : url,
-          type : "GET",
+          type : "POST",
+          data : {_token : "{{ csrf_token() }}"},
           success : function(response){
            if(response.approved === true){
               if(response.checked === true){

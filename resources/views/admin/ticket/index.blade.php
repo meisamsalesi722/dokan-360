@@ -58,7 +58,10 @@
               <td>{{$ticket->parent->subject ?? '--'}}</td>
               <td class="width-16-rem text-left">
                 <a href="{{route('admin.ticket.show' , $ticket->id)}}" class="btn btn-info btn-sm"><i class="fas fa-eye"></i> مشاهده</a>
-                <a href="{{route('admin.ticket.change' , $ticket->id)}}" class="btn btn-warning btn-sm"><i class="fas fa-check"></i>{{$ticket->status == 1 ? 'باز کردن' : 'بستن'}}</a>
+                <form action="{{route('admin.ticket.change' , $ticket->id)}}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-warning btn-sm"><i class="fas fa-check"></i>{{$ticket->status == 1 ? 'باز کردن' : 'بستن'}}</button>
+                </form>
               </td>
             </tr>
             
