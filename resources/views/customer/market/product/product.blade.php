@@ -324,7 +324,7 @@
 
             <a href="#comments" class="text-decoration-none text-dark btn btn-info btn-sm">
               
-              <span class="px-2 font-size-14 font-weight-bold">{{ $product->activeComments()->count() }} دیدگاه </span>
+              <span class="px-2 font-size-14 font-weight-bold">{{ $product->approvedComments->count() }} دیدگاه </span>
               <i class="fas fa-angle-left"></i>
             </a>
 
@@ -550,7 +550,7 @@ $amazingSale = $product->activeAmazingSales();
           </section>
           </section>
 
-          @foreach($product->activeComments() as $comment)
+          @foreach($product->approvedComments as $comment)
 
           <section class="product-comment">
           <section class="product-comment-header d-flex justify-content-start">
@@ -568,12 +568,12 @@ $amazingSale = $product->activeAmazingSales();
 
             </section>
           </section>
-          <section class="product-comment-body @if($comment->answers()->count() > 0) border-bottom @endif">
+          <section class="product-comment-body @if($comment->answers->isNotEmpty()) border-bottom @endif">
             {!! $comment->body !!}
           </section>
 
 
-           @foreach($comment->answers()->get() as $commentAnswer)
+           @foreach($comment->answers as $commentAnswer)
 
           <section class="product-comment ms-5">
           <section class="product-comment-header d-flex justify-content-start">
@@ -591,7 +591,7 @@ $amazingSale = $product->activeAmazingSales();
 
             </section>
           </section>
-          <section class="product-comment-body @if($commentAnswer->answers()->count() > 0) border-bottom @endif">
+          <section class="product-comment-body @if($commentAnswer->answers->isNotEmpty()) border-bottom @endif">
             {!! $commentAnswer->body !!}
           </section>
           </section>

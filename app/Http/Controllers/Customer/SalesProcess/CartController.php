@@ -12,7 +12,7 @@ class CartController extends Controller
 {
     public function cart(){
 
-        $cartItems = CartItem::where('user_id' , auth()->user()->id)->get();
+        $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', auth()->id())->get();
         if(Auth::check()){
             $relatedProducts = Product::all();
             return view('customer.sales-process.cart' , compact('cartItems' , 'relatedProducts'));

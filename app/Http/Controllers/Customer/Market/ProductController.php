@@ -13,11 +13,23 @@ use Illuminate\Support\Facades\Route;
 class ProductController extends Controller
 {
     public function product(Product $product){
-        
-        $relatedProducts = Product::with('category')->whereHas('category' , function($q) use($product){
-            $q->where('id' , $product->category->id);
-        })->take(10)->get()->except($product->id);
-        
+        $product->load([
+            'colors',
+            'approvedComments.user',
+            'approvedComments.answers.user',
+        ]);
+
+        $relatedProducts = Product::with([
+            'colors',
+            'users' => function ($query) {
+                $query->where('users.id', auth()->id());
+            },
+        ])
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->take(10)
+            ->get();
+
         return view('customer.market.product.product', compact('product' , 'relatedProducts'));
     }
 

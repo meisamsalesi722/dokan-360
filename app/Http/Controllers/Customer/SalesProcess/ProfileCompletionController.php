@@ -13,7 +13,7 @@ class ProfileCompletionController extends Controller
     public function profileCompletion(){
 
         $user = Auth::user()->first();
-        $cartItems = CartItem::where('user_id' , $user->id)->get();
+        $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', $user->id)->get();
         return view('customer.sales-process.profile-completion' , compact('user' , 'cartItems'));
         
 

@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         
             view()->composer('customer.layouts.header', function ($view) {
                 if(Auth::check()){
-                    $cartItems = CartItem::where('user_id' , auth()->user()->id)->get();
+                    $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', auth()->id())->get();
                     $view->with('cartItems', $cartItems);
                 }
             });

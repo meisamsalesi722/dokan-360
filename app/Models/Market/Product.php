@@ -84,6 +84,12 @@ class Product extends Model
         return $this->comments()->where('approved' , 1)->where('parent_id' , null)->get();
     }
 
+    public function approvedComments(){
+        return $this->morphMany('App\Models\Content\Comment', 'commentable')
+            ->where('approved', 1)
+            ->whereNull('parent_id');
+    }
+
     public function users(){
         return $this->belongsToMany(User::class);
     }

@@ -31,7 +31,7 @@ $mostVisitedProducts = Product::with('colors')
     ->latest()
     ->take(10)
     ->get();
-        $offerVisitedProducts = Product::latest()->take(10)->get();
+        $offerVisitedProducts = Product::with('colors')->latest()->take(10)->get();
         return view('customer.home', compact('slideShowImages', 'topBanners', 'middleBanners', 'bottomBanner', 'brands', 'mostVisitedProducts', 'offerVisitedProducts'));
     }
 

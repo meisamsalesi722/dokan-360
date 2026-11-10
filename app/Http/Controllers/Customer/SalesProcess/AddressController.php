@@ -24,7 +24,7 @@ class AddressController extends Controller
         if(empty(CartItem::where('user_id' , $user->id)->count())){
             return redirect()->route('customer.sales-process.cart');
         }
-        $cartItems = CartItem::where('user_id' , auth()->user()->id)->get();
+        $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', auth()->id())->get();
         $deliveryMethods = Delivery::where('status' , 1)->get();
         
         $provinces = Province::all();
@@ -96,7 +96,7 @@ class AddressController extends Controller
         $delivery = Delivery::where('id', $request->validated('delivery_id'))->firstOrFail();
         $delivery_amount = $delivery->amount;
 
-        $cartItems = CartItem::where('user_id', $user->id)->get();
+        $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', $user->id)->get();
 
         $totalFinalPrice = 0;
         $totalFinalDiscountPriceWithNumbers = 0;

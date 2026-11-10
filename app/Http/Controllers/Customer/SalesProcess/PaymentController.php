@@ -19,7 +19,7 @@ class PaymentController extends Controller
 {
     public function payment(){
 
-                $cartItems = CartItem::where('user_id' , auth()->user()->id)->get();
+                $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', auth()->id())->get();
                         $order = Order::where('user_id' , Auth::user()->id)->where('order_status' , 0)->first();
 
 
@@ -104,7 +104,7 @@ class PaymentController extends Controller
             return redirect()->route('customer.sales-process.cart')->withErrors(['error' => 'سبد خرید یا سفارش فعالی یافت نشد']);
         }
 
-        $cartItems = CartItem::where('user_id', $userId)->get();
+        $cartItems = CartItem::with('product')->where('user_id', $userId)->get();
         $cashReceiver = null;
 
         switch ((int) $request->payment_type) {
@@ -201,7 +201,7 @@ class PaymentController extends Controller
                 'payment_status' => 1,
             ]);
 
-            $this->finalizeOrder($order, CartItem::where('user_id', auth()->id())->get());
+            $this->finalizeOrder($order, CartItem::with('product')->where('user_id', auth()->id())->get());
         } else {
             $order->update([
                 'order_status' => 2,

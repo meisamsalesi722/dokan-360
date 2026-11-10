@@ -80,7 +80,7 @@
                   <section class="product-price">{{ priceFormat($relatedProduct->price) }} تومان</section>
                   </section>
                     <section class="product-colors">
-                      @foreach ($relatedProduct->colors()->get() as $color)
+                      @foreach ($relatedProduct->colors as $color)
 
                         <section class="product-colors-item" style="background-color: {{ $color->color }};"></section>
 
