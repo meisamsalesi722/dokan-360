@@ -501,8 +501,8 @@ Route::get('page/{page:slug}' , [HomeController::class , 'page'])->name('custome
 
 Route::namespace('Market')->group(function(){
     Route::get('product/{product:slug}' , [MarketProductController::class , 'product'])->name('customer.market.product');
-    Route::post('/add-comment/{product:slug}', [MarketProductController::class, 'addComment'])->name('customer.market.addCcomment');
-    Route::post('/add-rate/{product:slug}', [MarketProductController::class, 'addRate'])->name('customer.market.addRate');
+    Route::post('/add-comment/{product:slug}', [MarketProductController::class, 'addComment'])->middleware('auth')->name('customer.market.addCcomment');
+    Route::post('/add-rate/{product:slug}', [MarketProductController::class, 'addRate'])->middleware('auth')->name('customer.market.addRate');
     Route::post('/add-to-favorite/{product:slug}', [MarketProductController::class, 'addToFavorite'])->name('customer.market.product.add-to-favorite');
     Route::post('/add-to-compare/{product:slug}', [MarketProductController::class, 'addToCompare'])->name('customer.market.product.add-to-compare');
     Route::delete('/remove-compare/{product:slug}', [MarketProductController::class, 'removeCompare'])->name('customer.market.product.remove-compare');

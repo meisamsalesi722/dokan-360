@@ -135,11 +135,12 @@ class CommentController extends Controller
 
             if($comment->parent_id == null){
 
-            $inputs = $request->all();
-            $inputs['author_id'] = 125;
+            $inputs = $request->validated();
+            $inputs['author_id'] = auth()->id();
             $inputs['parent_id'] = $comment->id;
             $inputs['commentable_id'] = $comment->commentable_id;
             $inputs['commentable_type'] = $comment->commentable_type;
+            $inputs['seen'] = 0;
             $inputs['approved'] = 1;
             $inputs['status'] = 1;
 

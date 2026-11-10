@@ -21,7 +21,7 @@ class Comment extends Model
         return $this->belongsTo(User::class , 'author_id');
     }
 
-    protected $fillable = ['body' , 'parent_id' , 'author_id' , 'commentable_id' , 'commentable_type' , 'approved' , 'status'];
+    protected $fillable = ['body' , 'parent_id' , 'author_id' , 'commentable_id' , 'commentable_type' , 'seen' , 'approved' , 'status'];
 
     public function parent(){
         return $this->BelongsTo($this,'parent_id');

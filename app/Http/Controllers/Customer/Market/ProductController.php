@@ -41,6 +41,7 @@ class ProductController extends Controller
         $inputs['author_id'] = Auth::user()->id;
         $inputs['commentable_id'] = $product->id;
         $inputs['commentable_type'] = Product::class;
+        $inputs['seen'] = 0;
         Comment::create($inputs);
         return back();
     }
