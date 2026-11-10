@@ -42,7 +42,7 @@ class CustomerController extends Controller
      */
     public function store(CustomerRequest $request, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if ($request->hasFile('profile_photo_path')) {
 
             $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'users');
@@ -110,7 +110,7 @@ class CustomerController extends Controller
      */
     public function update(CustomerRequest $request, User $customer, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if ($request->hasFile('profile_photo_path')) {
             if (!empty($customer->profile_photo_path)) {
                 $imageService->deleteImage($customer->profile_photo_path);

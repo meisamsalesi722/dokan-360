@@ -31,7 +31,7 @@ class CustomerRequest extends FormRequest
                 'mobile' => 'required|digits:11|unique:users',
                 'email' => 'required|string|email|unique:users',
                 'password' => ['required', 'unique:users', Password::min(8)->letters()->mixedCase()->numbers()->symbols()->uncompromised(), 'confirmed'],
-                'image' => 'nullable|image|mimes:jpg,jpeg,gif,png',
+                'profile_photo_path' => 'nullable|image|mimes:jpg,jpeg,gif,png|max:2048',
                 'activation' => 'required|numeric|in:0,1',
 
 
@@ -41,7 +41,7 @@ class CustomerRequest extends FormRequest
             return [
                 'first_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Zء-ي ]+$/u',
                 'last_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Zء-ي ]+$/u',
-                'image' => 'nullable|image|mimes:jpg,jpeg,gif,png',
+                'profile_photo_path' => 'nullable|image|mimes:jpg,jpeg,gif,png|max:2048',
             ];
         }
     }

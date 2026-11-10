@@ -42,7 +42,7 @@ class UserAdminController extends Controller
      */
     public function store(AdminUserRequest $request , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('profile_photo_path')){
             
             $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'users');
@@ -103,7 +103,7 @@ class UserAdminController extends Controller
      */
     public function update(AdminUserRequest $request, User $user , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('profile_photo_path')){
             if(!empty($user->profile_photo_path)){
                 $imageService->deleteImage($user->profile_photo_path);
