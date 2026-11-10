@@ -67,9 +67,11 @@
                                 <section class="product">
                                     <section class="product-add-to-cart"><a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید"><i class="fa fa-cart-plus"></i></a></section>
                                     <section class="product-add-to-favorite"><a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به علاقه مندی"><i class="fa fa-heart"></i></a></section>
-                                    <a class="product-link" href="#">
+                                    <a class="product-link" href="{{ route('customer.market.product' ,  $product->slug) }}">
                                         <section class="product-image">
-                                            <img class="" src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt="">
+                                            @if($product->image)
+                                                <img class="" src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt="">
+                                            @endif    
                                         </section>
                                         <section class="product-colors"></section>
                                         <section class="product-name"><h3>{{ $product->name }}</h3></section>

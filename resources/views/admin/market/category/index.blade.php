@@ -53,7 +53,11 @@
             <td>{{$productCategory->name}}</td>
             <td>{{$productCategory->parent_id ? $productCategory->parent->name : 'دسته اصلی'}}</td>
             <td>
-                <img width="40" height="40" class="rounded-circle" src="{{asset($productCategory->image['indexArray'][$productCategory->image['currentImage']] )}}" alt="" width="40" height="40">
+              @if($productCategory->image)
+              <img width="40" height="40" class="rounded-circle" src="{{asset($productCategory->image['indexArray'][$productCategory->image['currentImage']] )}}" alt="" width="40" height="40">
+              @else
+              تصویری وارد نشده است  
+              @endif  
               </td>
 
             <td>

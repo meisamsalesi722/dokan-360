@@ -99,7 +99,7 @@
 
                                                 @auth
 
-                                                @if (@$mostVisitedProduct->users->contains(auth()->user()->id))
+                                                @if ($mostVisitedProduct->is_favorite)
                                                 
                                                     <section class="product-add-to-favorite">
                                                         <button  class="btn bg-light btn-sm text-decoration-none opacity-65" data-url="{{ route('customer.market.product.add-to-favorite',$mostVisitedProduct) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="حذف از علاقه مندی">
@@ -122,7 +122,9 @@
                                                 @endauth 
                                                 <a class="product-link" href="{{ route('customer.market.product' , $mostVisitedProduct->slug) }}">
                                                     <section class="product-image">
-                                                        <img class="" src="{{ asset($mostVisitedProduct->image['indexArray'][$mostVisitedProduct->image['currentImage']]) }}" alt="{{ $mostVisitedProduct->title }}">
+                                                        @if($mostVisitedProduct->image)
+                                                            <img class="" src="{{ asset($mostVisitedProduct->image['indexArray'][$mostVisitedProduct->image['currentImage']]) }}" alt="{{ $mostVisitedProduct->title }}">
+                                                        @endif
                                                     </section>
                                                     <section class="product-colors"></section>
                                                     <section class="product-name"><h3>{{ Str::limit($mostVisitedProduct->name ,20 ) }}</h3></section>
@@ -134,7 +136,7 @@
                                                         <section class="product-price">{{ priceFormat($mostVisitedProduct->price) }} تومان</section>
                                                     </section>
                                                     <section class="product-colors">
-                                                        @foreach ($mostVisitedProduct->colors()->get() as $color)
+                                                        @foreach ($mostVisitedProduct->colors as $color)
                                                         
                                                         <section class="product-colors-item" style="background-color: {{ $color->color }};"></section>
                                                         
@@ -243,7 +245,9 @@
                                                 @endauth
                                                 <a class="product-link" href="{{ route('customer.market.product' , $offerVisitedProduct->slug) }}">
                                                     <section class="product-image">
-                                                        <img class="" src="{{ asset($offerVisitedProduct->image['indexArray'][$offerVisitedProduct->image['currentImage']]) }}" alt="{{ $offerVisitedProduct->title }}">
+                                                        @if($offerVisitedProduct->image)
+                                                            <img class="" src="{{ asset($offerVisitedProduct->image['indexArray'][$offerVisitedProduct->image['currentImage']]) }}" alt="{{ $offerVisitedProduct->title }}">
+                                                        @endif
                                                     </section>
                                                     <section class="product-colors"></section>
                                                     <section class="product-name"><h3>{{ Str::limit($offerVisitedProduct->name ,20 ) }}</h3></section>
@@ -325,7 +329,9 @@
                                 <section class="item">
                                     <section class="brand-item">
                                         <a href="{{ route('customer.products' , ['brands[]' => $brand->id]) }}">
-                                            <img class="rounded-2" src="{{ $brand->logo['indexArray'][$brand->logo['currentImage']] }}" alt="{{ $brand->title }}">
+                                            @if($brand->logo)
+                                                <img class="rounded-2" src="{{ $brand->logo['indexArray'][$brand->logo['currentImage']] }}" alt="{{ $brand->title }}">
+                                            @endif
                                         </a>
                                     </section>
                                 </section>

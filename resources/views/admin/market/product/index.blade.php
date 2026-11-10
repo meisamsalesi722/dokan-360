@@ -50,7 +50,14 @@
           <tr>
             <th>{{$loop->iteration}}</th>
             <th>{{$product->name}}</th>
-            <td><img src="{{asset($product->image['indexArray'][$product->image['currentImage']])}}" class="max-height-2rem" alt=""></td>
+            <td>
+              @if($product->image)
+                <img src="{{asset($product->image['indexArray'][$product->image['currentImage']])}}" class="max-height-2rem" alt="">
+              
+                @else
+                  تصویری وارد نشده است
+                @endif
+            </td>
             <th>{{$product->price}} تومان</th>
             <th>{{$product->category->name}}</th>
               

@@ -114,8 +114,8 @@
                  @endphp
 
 
+@if($product->image)
                  @foreach ($product->image['indexArray'] as $key => $value)
-
 
 
                 <section class="col-md-{{ 6/$number}}">
@@ -130,6 +130,7 @@
                  $number++  ; 
                 @endphp
                 @endforeach
+                @endif
               </section>
 
 

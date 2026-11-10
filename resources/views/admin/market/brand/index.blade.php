@@ -47,10 +47,21 @@
 
         <tr>
           <th>{{$loop->iteration}}</th>
-          <td>{{$brand->persian_name}}</td>
-          <td>{{$brand->original_name}}</td>
-          <td><img src="{{asset($brand->logo['indexArray'][$brand->logo['currentImage']])}}" class="max-height-2rem"
-            alt="" width="100" height="50"></td>
+          <td>{{$brand->persian_name ?? ''}}</td>
+          <td>{{$brand->original_name ?? ''}}</td>
+<td>
+    @if($brand->logo)
+        <img
+            src="{{ asset($brand->logo['indexArray'][$brand->logo['currentImage']]) }}"
+            class="max-height-2rem"
+            alt="{{ $brand->persian_name }}"
+            width="100"
+            height="50"
+        >
+        @else
+        تصویری وارد نشده است
+    @endif
+</td>
 
           <td class="width-16-rem text-left">
 

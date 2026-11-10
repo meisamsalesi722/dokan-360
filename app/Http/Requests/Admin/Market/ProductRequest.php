@@ -30,7 +30,7 @@ class ProductRequest extends FormRequest
                 'introduction' => 'required|max:10000|min:5',
                 'image' => 'required|image|mimes:jpg,jpeg,gif,png',
                 'status' => 'required|numeric|in:0,1',
-                'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
+                'tags' => 'required|regex:/^[ا-یa-zA-Z0-9ء-ي.,؟?()\- ]+$/u',
                 'marketable' => 'required|numeric|in:0,1',
                 'veight' => 'required|numeric',
                 'length' => 'required|numeric',

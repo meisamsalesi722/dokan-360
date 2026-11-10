@@ -26,7 +26,16 @@ class HomeController extends Controller
         $bottomBanner = Banner::where('position', 3)->where('status', 1)->first();
 
         $brands = Brand::all();
-        $mostVisitedProducts = Product::latest()->take(10)->get();
+        // $mostVisitedProducts = Product::latest()->take(10)->get();
+$mostVisitedProducts = Product::with('colors')
+    ->withExists([
+        'users as is_favorite' => function ($query) {
+            $query->where('users.id', auth()->id());
+        }
+    ])
+    ->latest()
+    ->take(10)
+    ->get();
         $offerVisitedProducts = Product::latest()->take(10)->get();
         return view('customer.home', compact('slideShowImages', 'topBanners', 'middleBanners', 'bottomBanner', 'brands', 'mostVisitedProducts', 'offerVisitedProducts'));
     }
@@ -35,13 +44,30 @@ class HomeController extends Controller
     public function products(Request $request , ProductCategory $category)
     {
         
-       if($category->products->isNotEmpty()){
-            $productModel = $category->products();
-        // dd('hi');
-    }else{
-        $productModel = new Product();
-        // dd('hi 1');
-       }
+    //    if($category->products->isNotEmpty()){
+    //         $productModel = $category->products();
+    //     // dd('hi');
+    // }else{
+    //     $productModel = new Product();
+    //     // dd('hi 1');
+    //    }
+    $categoryIds = collect([$category->id]);
+
+$findChildren = function ($categoryId) use (&$findChildren, &$categoryIds) {
+
+    $children = ProductCategory::where('parent_id', $categoryId)
+        ->pluck('id');
+
+    foreach ($children as $childId) {
+        $categoryIds->push($childId);
+
+        $findChildren($childId);
+    }
+};
+
+$findChildren($category->id);
+
+$productModel = Product::whereIn('category_id', $categoryIds);
 
         //get brands
         $brands = Brand::all();
@@ -114,4 +140,6 @@ class HomeController extends Controller
     {
         return view('customer.page' , compact('page'));
     }
+
+    
 }

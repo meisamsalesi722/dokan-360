@@ -14,17 +14,20 @@
                         data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
                         <i class="fa fa-bars me-1"></i>
                     </button>
-                    
-                    
+
+
                 </section>
-                
+
 
                 <section class="mt-3 mt-md-auto search-wrapper">
                     <section class="search-box">
                         <section class="search-textbox">
                             <span><i class="fa fa-search"></i></span>
-                            <form action="{{ route('customer.products' , request()->category ? request()->category->id : null) }}" method="get">
-                                <input id="search" type="text" class="" value="{{ request()->search }}" placeholder="جستجو ..." name="search" autocomplete="off">
+                            <form
+                                action="{{ route('customer.products' , request()->category ? request()->category->id : null) }}"
+                                method="get">
+                                <input id="search" type="text" class="" value="{{ request()->search }}"
+                                    placeholder="جستجو ..." name="search" autocomplete="off">
                             </form>
                         </section>
                         <!-- <section class="search-result visually-hidden">
@@ -45,114 +48,115 @@
                 <section class="mt-3 mt-md-auto text-end">
 
                     @auth
-                        <section class="d-inline px-3">
-                            <button class="btn btn-link text-decoration-none text-dark dropdown-toggle profile-button"
-                                type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa fa-user"></i>
-                            </button>
+                    <section class="d-inline px-3">
+                        <button class="btn btn-link text-decoration-none text-dark dropdown-toggle profile-button"
+                            type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-user"></i>
+                        </button>
 
-                            <section class="dropdown-menu dropdown-menu-end custom-drop-down"
-                                aria-labelledby="dropdownMenuButton1">
-                                <section><a class="dropdown-item" href="{{ route('customer.profile.profile') }}"><i
-                                            class="fa fa-user-circle"></i>پروفایل کاربری</a></section>
-                                <section><a class="dropdown-item" href="{{ route('customer.profile.orders') }}"><i
-                                            class="fa fa-newspaper"></i>سفارشات</a></section>
-                                <section><a class="dropdown-item" href=" {{ route('customer.profile.my-favorites') }}"><i
-                                            class="fa fa-heart"></i>لیست علاقه مندی</a></section>
-                                <section>
-                                    <hr class="dropdown-divider">
-                                </section>
-                                <section><a class="dropdown-item" href="{{ route('auth.customer.logout') }}"><i
-                                            class="fa fa-sign-out-alt"></i>خروج</a></section>
-
+                        <section class="dropdown-menu dropdown-menu-end custom-drop-down"
+                            aria-labelledby="dropdownMenuButton1">
+                            <section><a class="dropdown-item" href="{{ route('customer.profile.profile') }}"><i
+                                        class="fa fa-user-circle"></i>پروفایل کاربری</a></section>
+                            <section><a class="dropdown-item" href="{{ route('customer.profile.orders') }}"><i
+                                        class="fa fa-newspaper"></i>سفارشات</a></section>
+                            <section><a class="dropdown-item" href=" {{ route('customer.profile.my-favorites') }}"><i
+                                        class="fa fa-heart"></i>لیست علاقه مندی</a></section>
+                            <section>
+                                <hr class="dropdown-divider">
                             </section>
+                            <section><a class="dropdown-item" href="{{ route('auth.customer.logout') }}"><i
+                                        class="fa fa-sign-out-alt"></i>خروج</a></section>
 
                         </section>
+
+                    </section>
 
                     @endauth
 
 
                     @guest
-                        <a href="{{ route('auth.customer.login-register-form') }}"
-                            class="btn btn-link font-10 text-decoration-none text-dark profile-button">
-                            <i class="fa fa-user-lock"></i><br> ورود/ثبت نام
-                        </a>
+                    <a href="{{ route('auth.customer.login-register-form') }}"
+                        class="btn btn-link font-10 text-decoration-none text-dark profile-button">
+                        <i class="fa fa-user-lock"></i><br> ورود/ثبت نام
+                    </a>
                     @endguest
 
                     @auth
 
-                        <section class="header-cart d-inline ps-3 border-start position-relative">
-                            <a class="btn btn-link position-relative text-dark header-cart-link"
-                                href="{{ route('customer.sales-process.cart') }}">
-                                <i class="fa fa-shopping-cart"></i>
-                                @if($cartItems->count() != 0)
-                                    <span style="top: 80%;"
-                                        class="position-absolute start-0 translate-middle badge rounded-pill bg-danger">{{ $cartItems->count() }}</span>
-                                @endif
-                            </a>
+                    <section class="header-cart d-inline ps-3 border-start position-relative">
+                        <a class="btn btn-link position-relative text-dark header-cart-link"
+                            href="{{ route('customer.sales-process.cart') }}">
+                            <i class="fa fa-shopping-cart"></i>
+                            @if($cartItems->count() != 0)
+                            <span style="top: 80%;"
+                                class="position-absolute start-0 translate-middle badge rounded-pill bg-danger">{{
+                                $cartItems->count() }}</span>
+                            @endif
+                        </a>
 
-                            <section class="header-cart-dropdown" style="padding-top: -3;">
-                                <section class="border-bottom d-flex justify-content-between p-2">
-                                    <span class="text-muted">@if(!empty($cartItems)) {{ $cartItems->count() }} @else 0
+                        <section class="header-cart-dropdown" style="padding-top: -3;">
+                            <section class="border-bottom d-flex justify-content-between p-2">
+                                <span class="text-muted">@if(!empty($cartItems)) {{ $cartItems->count() }} @else 0
                                     @endif کالا</span>
-                                    <a class="text-decoration-none text-info"
-                                        href="{{ route('customer.sales-process.cart')}}">مشاهده سبد خرید </a>
-                                </section>
-                                <section class="header-cart-dropdown-body">
+                                <a class="text-decoration-none text-info"
+                                    href="{{ route('customer.sales-process.cart')}}">مشاهده سبد خرید </a>
+                            </section>
+                            <section class="header-cart-dropdown-body">
 
-                                    @php
-                                        $totalProductPrice = 0;
-                                        $totalDiscount = 0;
+                                @php
+                                $totalProductPrice = 0;
+                                $totalDiscount = 0;
 
-                                    @endphp
-                                    @if($cartItems->count() != 0)
+                                @endphp
+                                @if($cartItems->count() != 0)
 
-                                        @foreach ($cartItems as $cartItem)
+                                @foreach ($cartItems as $cartItem)
 
-                                            @php
-                                                $totalProductPrice += ($cartItem->cartItemProductPrice() * $cartItem->number);
-                                                $totalDiscount += ($cartItem->cartItemProductDiscount() * $cartItem->number);
-                                            @endphp
-
-
-                                            <section
-                                                class="header-cart-dropdown-body-item d-flex justify-content-start align-items-center">
-                                                <img class="flex-shrink-1"
-                                                    src="{{ asset($cartItem->product->image['indexArray'][$cartItem->product->image['currentImage']]) }}"
-                                                    alt="">
-                                                <section class="w-100 text-truncate">
-                                                    <a class="text-decoration-none text-dark"
-                                                        href="{{ route('customer.market.product', $cartItem->product) }}">
-                                                        {{ $cartItem->product->name }}</br>
-                                                        تعداد: {{ $cartItem->number }}
-                                                    </a>
-                                                </section>
-                                                <section class="flex-shrink-1">
-                                                    <a class="text-muted text-decoration-none p-1"
-                                                        href="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}">
-                                                        <i class="fa fa-trash-alt"></i>
-                                                    </a>
-                                                </section>
-                                            </section>
-
-                                        @endforeach
-                                    @else
-                                        محصولی در سبد خرید شما وجود ندارد
-                                    @endif
+                                @php
+                                $totalProductPrice += ($cartItem->cartItemProductPrice() * $cartItem->number);
+                                $totalDiscount += ($cartItem->cartItemProductDiscount() * $cartItem->number);
+                                @endphp
 
 
-                                </section>
                                 <section
-                                    class="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
-                                    <section class="">
-                                        <section>مبلغ قابل پرداخت</section>
-                                        <section> {{priceFormat($totalProductPrice - $totalDiscount)}} تومان</section>
+                                    class="header-cart-dropdown-body-item d-flex justify-content-start align-items-center">
+                                    <img class="flex-shrink-1"
+                                        src="{{ asset($cartItem->product->image['indexArray'][$cartItem->product->image['currentImage']]) }}"
+                                        alt="">
+                                    <section class="w-100 text-truncate">
+                                        <a class="text-decoration-none text-dark"
+                                            href="{{ route('customer.market.product', $cartItem->product) }}">
+                                            {{ $cartItem->product->name }}</br>
+                                            تعداد: {{ $cartItem->number }}
+                                        </a>
                                     </section>
-                                    <section class=""><a class="btn btn-danger btn-sm d-block" href="cart.html">ثبت
-                                            سفارش</a></section>
+                                    <section class="flex-shrink-1">
+                                        <a class="text-muted text-decoration-none p-1"
+                                            href="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}">
+                                            <i class="fa fa-trash-alt"></i>
+                                        </a>
+                                    </section>
                                 </section>
+
+                                @endforeach
+                                @else
+                                محصولی در سبد خرید شما وجود ندارد
+                                @endif
+
+
+                            </section>
+                            <section
+                                class="header-cart-dropdown-footer border-top d-flex justify-content-between align-items-center p-2">
+                                <section class="">
+                                    <section>مبلغ قابل پرداخت</section>
+                                    <section> {{priceFormat($totalProductPrice - $totalDiscount)}} تومان</section>
+                                </section>
+                                <section class=""><a class="btn btn-danger btn-sm d-block" href="cart.html">ثبت
+                                        سفارش</a></section>
                             </section>
                         </section>
+                    </section>
                     @endauth
                 </section>
             </section>
@@ -174,7 +178,7 @@
                         </section>
                         <section class="sublist-wrapper position-absolute w-100">
                             <section class="position-relative sublist-area">
-                                <section class="sublist-item">
+                                {{-- <section class="sublist-item">
                                     <section class="sublist-item-toggle">کالای دیجیتال</section>
                                     <section class="sublist-item-sublist">
                                         <section
@@ -870,9 +874,17 @@
 
                                         </section>
                                     </section>
-                                </section>
+                                </section> --}}
+                                @php
+                                    $categories = App\Models\Market\ProductCategory::whereNull('parent_id')
+                                    ->with('children.children')
+                                    ->get();
+                                @endphp
 
-
+                                @include(
+                                    'customer.layouts.partials.h-category',
+                                    ['categories' => $categories]
+                                )
 
                             </section>
                         </section>

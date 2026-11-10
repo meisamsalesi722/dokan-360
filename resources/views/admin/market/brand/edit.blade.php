@@ -118,7 +118,7 @@
                  $number = 1;
                  @endphp
 
-
+@if($brand->logo)
                  @foreach ($brand->logo['indexArray'] as $key => $value)
 
 
@@ -135,6 +135,7 @@
                  $number++  ; 
                 @endphp
                 @endforeach
+                @endif
               </section>
 
 
