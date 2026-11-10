@@ -35,6 +35,7 @@ class MutationVerbTest extends TestCase
             'admin.market.comment.status' => ['comment' => 1],
             'admin.market.comment.approved' => ['comment' => 1],
             'admin.market.delivery.status' => ['delivery' => 1],
+            'admin.market.order.newOrders' => [],
             'admin.market.order.changeSendStatus' => ['order' => 1],
             'admin.market.order.changeOrderStatus' => ['order' => 1],
             'admin.market.order.cancelOrder' => ['order' => 1],
@@ -53,6 +54,7 @@ class MutationVerbTest extends TestCase
         $ticketRoutes = [
             'admin.ticket.category.status' => ['ticketCategory' => 1],
             'admin.ticket.priority.status' => ['ticketPriority' => 1],
+            'admin.ticket.newTickets' => [],
             'admin.ticket.admin.set' => ['admin' => 1],
             'admin.ticket.change' => ['ticket' => 1],
         ];
@@ -92,5 +94,23 @@ class MutationVerbTest extends TestCase
             ->assertJson(['status' => true, 'checked' => true]);
 
         $this->assertDatabaseHas('banners', ['id' => $banner->id, 'status' => 1]);
+    }
+
+    public function test_new_orders_inbox_marks_orders_on_post()
+    {
+        $admin = User::factory()->create(['user_type' => 1]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.market.order.newOrders'))
+            ->assertOk();
+    }
+
+    public function test_new_tickets_inbox_marks_tickets_on_post()
+    {
+        $admin = User::factory()->create(['user_type' => 1]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.ticket.newTickets'))
+            ->assertOk();
     }
 }

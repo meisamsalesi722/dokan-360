@@ -42,7 +42,10 @@
                     <i class="fas fa-angle-left angle"></i>
                 </section>
                 <section class="sidebar-dropdown">
-                    <a href="{{route('admin.market.order.newOrders')}}"> جدید</a>
+                    <form method="POST" action="{{route('admin.market.order.newOrders')}}">
+                        @csrf
+                        <button type="submit">جدید</button>
+                    </form>
                     <a href="{{route('admin.market.order.sending')}}">در حال ارسال</a>
                     <a href="{{route('admin.market.order.unpaid')}}">پرداخت نشده</a>
                     <a href="{{route('admin.market.order.canceled')}}">باطل شده</a>
@@ -154,10 +157,13 @@
                 <i class="fas fa-bars"></i>
                 <span> ادمین تیکت ها </span>
             </a>
-            <a href="{{ route('admin.ticket.newTickets') }}" class="sidebar-link">
-                <i class="fas fa-bars"></i>
-                <span>تیکت های جدید</span>
-            </a>
+            <form method="POST" action="{{ route('admin.ticket.newTickets') }}">
+                @csrf
+                <button type="submit" class="sidebar-link" style="text-align:right;width:100%;">
+                    <i class="fas fa-bars"></i>
+                    <span>تیکت های جدید</span>
+                </button>
+            </form>
             <a href="{{ route('admin.ticket.openTickets') }}" class="sidebar-link">
                 <i class="fas fa-bars"></i>
                 <span>تیکت های باز</span>

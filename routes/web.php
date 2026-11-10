@@ -153,7 +153,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
         //order
         Route::prefix('order')->group(function(){
             Route::get('/' , [OrderController::class , 'all'])->name('admin.market.order.all');
-            Route::get('/new-order' , [OrderController::class , 'newOrders'])->name('admin.market.order.newOrders');
+            Route::post('/new-order' , [OrderController::class , 'newOrders'])->name('admin.market.order.newOrders');
             Route::get('/sending' , [OrderController::class , 'sending'])->name('admin.market.order.sending');
             Route::get('/unpaid' , [OrderController::class , 'unpaid'])->name('admin.market.order.unpaid');
             Route::get('/canceled' , [OrderController::class , 'canceled'])->name('admin.market.order.canceled');
@@ -460,7 +460,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
 
     //mainTicket
     Route::get('/', [TicketController::class, 'index'])->name('admin.ticket.index');
-       Route::get('/new-tickets', [TicketController::class, 'newTickets'])->name('admin.ticket.newTickets');
+       Route::post('/new-tickets', [TicketController::class, 'newTickets'])->name('admin.ticket.newTickets');
        Route::get('/open-tickets', [TicketController::class, 'openTickets'])->name('admin.ticket.openTickets');
        Route::get('/close-tickets', [TicketController::class, 'closeTickets'])->name('admin.ticket.closeTickets');
        Route::get('/show/{ticket}', [TicketController::class, 'show'])->name('admin.ticket.show');
