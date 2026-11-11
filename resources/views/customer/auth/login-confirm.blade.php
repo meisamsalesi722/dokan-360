@@ -2,7 +2,6 @@
 
 @section('head-tag')
 <meta name="csrf-token" content="{{ csrf_token() }}"/>
-{!! htmlScriptTagJsApi() !!}
 <style>
   #recend-otp{
     font-size: 0.8rem;

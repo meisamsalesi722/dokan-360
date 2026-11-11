@@ -28,12 +28,10 @@ class LoginRegisterRequest extends FormRequest
         if($route->getName() == 'auth.customer.login-register'){
             return [
                 'id' => 'required|min:11|max:64|regex:/^[a-zA-Z0-9_.@\+]*$/',
-                    'g-recaptcha-response' => 'recaptcha',
             ];
         }elseif($route->getName() == 'auth.customer.login-confirm'){
             return [
                 'otp' => 'required|min:6|max:6',
-                'g-recaptcha-response' => 'recaptcha',
             ];
         }
         

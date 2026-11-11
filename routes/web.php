@@ -375,12 +375,12 @@ Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'admin'])->group
 
                 //permission
                 Route::prefix('permission')->group(function(){
-                    Route::get('/' , [permissionController::class , 'index'])->name('admin.user.permission.index');
-                    Route::get('/create' , [permissionController::class , 'create'])->name('admin.user.permission.create');
-                    Route::post('/store' , [permissionController::class , 'store'])->name('admin.user.permission.store');
-                    Route::get('/edit/{permission}' , [permissionController::class , 'edit'])->name('admin.user.permission.edit');
-                    Route::put('/update/{permission}' , [permissionController::class , 'update'])->name('admin.user.permission.update');
-                    Route::delete('/destroy/{permission}' , [permissionController::class , 'destroy'])->name('admin.user.permission.destroy');
+                    Route::get('/' , [PermissionController::class , 'index'])->name('admin.user.permission.index');
+                    Route::get('/create' , [PermissionController::class , 'create'])->name('admin.user.permission.create');
+                    Route::post('/store' , [PermissionController::class , 'store'])->name('admin.user.permission.store');
+                    Route::get('/edit/{permission}' , [PermissionController::class , 'edit'])->name('admin.user.permission.edit');
+                    Route::put('/update/{permission}' , [PermissionController::class , 'update'])->name('admin.user.permission.update');
+                    Route::delete('/destroy/{permission}' , [PermissionController::class , 'destroy'])->name('admin.user.permission.destroy');
                 });
     });
     Route::prefix('notify')->namespace('Notify')->group(function(){
