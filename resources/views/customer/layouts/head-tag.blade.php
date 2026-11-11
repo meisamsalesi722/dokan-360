@@ -2,6 +2,16 @@
   <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="@yield('meta-description', $siteSetting->description ?? '')">
+    <meta name="keywords" content="@yield('meta-keywords', $siteSetting->keyword ?? '')">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $siteSetting->title ?? 'فروشگاه' }}">
+    <meta property="og:title" content="@yield('og-title', $siteSetting->title ?? 'فروشگاه')">
+    <meta property="og:description" content="@yield('og-description', $siteSetting->description ?? '')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="@yield('og-image', $siteLogo ?? asset('customer-assets/images/logo/8.png'))">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
 
     <!-- Bootstrap CSS -->

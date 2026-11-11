@@ -1,5 +1,21 @@
 @extends('customer.layouts.master-one-col' )
 
+@php
+    $pageTitle = $category ? $category->name : 'فروشگاه';
+    if (request()->search) {
+        $pageTitle = 'جستجو برای ' . request()->search . ' | ' . $pageTitle;
+    }
+    $pageDescription = $category && $category->description
+        ? Str::limit(strip_tags($category->description), 155)
+        : 'خرید آنلاین ' . ($category ? $category->name : 'محصولات') . ' با قیمت مناسب و ارسال سریع';
+@endphp
+
+@section('head-tag')
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+@endsection
 
 @section('content')
      <!-- start body -->
@@ -28,9 +44,9 @@
                             </span>
                             @endif
 
-                            @if (request()->categories)
+                            @if ($category)
                             <span class="d-inline-block border p-1 rounded bg-light">
-                                دسته : <span class="badge bg-info text-dark">"کتاب"</span>
+                                دسته : <span class="badge bg-info text-dark">{{ $category->name }}</span>
                             </span>
                             @endif
 
@@ -48,13 +64,28 @@
 
                         </section>
 
+                        @php
+                            $sortQuery = array_filter([
+                                'category' => $category?->slug,
+                                'search' => request()->search,
+                                'min_price' => request()->min_price,
+                                'max_price' => request()->max_price,
+                                'brands' => request()->brands,
+                            ], fn ($value) => $value !== null && $value !== '');
+
+                            $sortOptions = [
+                                '2' => 'گران ترین',
+                                '1' => 'جدیدترین',
+                                '3' => 'ارزان ترین',
+                                '4' => 'پربازدیدترین',
+                                '5' => 'پرفروش ترین',
+                            ];
+                        @endphp
                         <section class="sort ">
                             <span>مرتب سازی بر اساس : </span>
-                            <a class="btn {{ request()->sort == 2 ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products' , ['category' => request()->category ? request()->category->id : null ,'search' => request()->search , 'sort' => '2' , 'min_price' => request()->min_price , 'max_price' => request()->max_price , 'brands' => request()->brands]) }}">گران ترین</a>
-                            <a class="btn {{ request()->sort == 1 ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products' , ['category' => request()->category ? request()->category->id : null,'search' => request()->search , 'sort' => '1' , 'min_price' => request()->min_price , 'max_price' => request()->max_price , 'brands' => request()->brands]) }}">جدیدترین</a>
-                            <a class="btn {{ request()->sort == 3 ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products' , ['category' => request()->category ? request()->category->id : null,'search' => request()->search , 'sort' => '3' , 'min_price' => request()->min_price , 'max_price' => request()->max_price , 'brands' => request()->brands]) }}">ارزان ترین</a>
-                            <a class="btn {{ request()->sort == 4 ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products' , ['category' => request()->category ? request()->category->id : null,'search' => request()->search , 'sort' => '4' , 'min_price' => request()->min_price , 'max_price' => request()->max_price , 'brands' => request()->brands]) }}">پربازدیدترین</a>
-                            <a class="btn {{ request()->sort == 5 ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products' , ['category' => request()->category ? request()->category->id : null,'search' => request()->search , 'sort' => '5' , 'min_price' => request()->min_price , 'max_price' => request()->max_price , 'brands' => request()->brands]) }}">پرفروش ترین</a>
+                            @foreach ($sortOptions as $sortValue => $sortLabel)
+                                <a class="btn {{ (string) request()->sort === (string) $sortValue ? 'btn-info' : 'btn-light' }} btn-sm px-1 py-0" href="{{ route('customer.products', array_merge($sortQuery, ['sort' => $sortValue])) }}">{{ $sortLabel }}</a>
+                            @endforeach
                         </section>
 
 
@@ -65,13 +96,19 @@
                         <section class="col-md-3 p-0">
                             
                                 <section class="product">
-                                    <section class="product-add-to-cart"><a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید"><i class="fa fa-cart-plus"></i></a></section>
-                                    <section class="product-add-to-favorite"><a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به علاقه مندی"><i class="fa fa-heart"></i></a></section>
+                                    <section class="product-add-to-cart">
+                                        <form action="{{ route('customer.sales-process.add-to-cart', $product->slug) }}" method="post" class="d-inline">
+                                            @csrf
+                                            <input type="hidden" name="number" value="1">
+                                            <button type="submit" class="border-0 bg-transparent p-0" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید"><i class="fa fa-cart-plus"></i></button>
+                                        </form>
+                                    </section>
+                                    <section class="product-add-to-favorite">
+                                        <button type="button" class="border-0 bg-transparent p-0" data-url="{{ route('customer.market.product.add-to-favorite', $product) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به علاقه مندی"><i class="fa fa-heart"></i></button>
+                                    </section>
                                     <a class="product-link" href="{{ route('customer.market.product' ,  $product->slug) }}">
                                         <section class="product-image">
-                                            @if($product->image)
-                                                <img class="" src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt="">
-                                            @endif    
+                                            <img class="" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
                                         </section>
                                         <section class="product-colors"></section>
                                         <section class="product-name"><h3>{{ $product->name }}</h3></section>

@@ -5,7 +5,7 @@
         {{-- عنوان دسته اصلی --}}
         <section class="sublist-item-toggle">
             <a class="text-dark text-decoration-none" href="{{ route('customer.products', [
-                'category' => $category->id,
+                'category' => $category->slug,
                 'search' => request()->search,
                 'sort' => request()->sort,
                 'min_price' => request()->min_price,

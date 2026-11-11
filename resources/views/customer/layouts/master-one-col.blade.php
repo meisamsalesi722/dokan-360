@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
   @include('customer.layouts.head-tag')
   @yield('head-tag')

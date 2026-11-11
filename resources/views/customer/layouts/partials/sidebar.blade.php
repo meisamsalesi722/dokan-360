@@ -1,7 +1,7 @@
                 <aside id="sidebar" class="sidebar col-md-3">
 
 
-                <form action="{{ route('customer.products', ['category' => request()->category ? request()->category->id : null]) }}" method="GET">
+                <form action="{{ route('customer.products', ['category' => request()->category ? request()->category->slug : null]) }}" method="GET">
 
                 <input type="hidden" name="sort" value="{{ request()->sort }}">
 

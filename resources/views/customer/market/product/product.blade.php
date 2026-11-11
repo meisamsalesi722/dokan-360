@@ -1,7 +1,35 @@
 @extends('customer.layouts.master-two-col')
 
 @section('head-tag')
+  @php
+    $seoDescription = Str::limit(trim(strip_tags($product->introduction ?? '')), 155) ?: $product->name;
+  @endphp
   <title>{{ $product->name }}</title>
+  <meta name="description" content="{{ $seoDescription }}">
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ $product->name }}">
+  <meta property="og:description" content="{{ $seoDescription }}">
+  <meta property="og:image" content="{{ $product->imageUrl() }}">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": @json($product->name),
+      "image": @json($product->imageUrl()),
+      "description": @json($seoDescription),
+      "sku": @json((string) $product->id),
+      @if ($product->brand)
+        "brand": { "@type": "Brand", "name": @json($product->brand->displayName()) },
+      @endif
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "IRR",
+        "price": {{ (int) $product->price * 10 }},
+        "availability": "{{ $product->availableStock() > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
+        "url": @json(route('customer.market.product', $product->slug))
+      }
+    }
+  </script>
   <style>
 
     /***
@@ -131,18 +159,13 @@
           <section class="product-gallery-selected-image mb-3">
 
             @php
-              $imageGalleries = $product->images()->get();
-              $images = collect();
-              $images->push($product->image);
-              foreach($imageGalleries as $image){
-              $images->push($image->image);
+              $images = collect([$product->imageUrl()]);
+              foreach($product->images as $image){
+                  $images->push($image->imageUrl());
               }
             @endphp
 
-              
-
-
-            <img src="{{ asset($images->first()['indexArray'][$images->first()['currentImage']]) }}" alt="">
+            <img src="{{ $images->first() }}" alt="{{ $product->name }}" fetchpriority="high" decoding="async">
           </section>
 
 
@@ -150,9 +173,10 @@
 
             @foreach ($images as $key => $image)
             <img class="product-gallery-thumb"
-        src="{{ asset($image['indexArray'][$image['currentImage']]) }}"
-        alt="{{ asset($image['indexArray'][$image['currentImage']]) . '-' . ($key + 1) }}"
-        data-input="{{ asset($image['indexArray'][$image['currentImage']]) }}">
+        src="{{ $image }}"
+        alt="{{ $product->name }} - {{ $key + 1 }}"
+        data-input="{{ $image }}"
+        loading="lazy" decoding="async">
       @endforeach
 
           </section>
@@ -184,7 +208,7 @@
 
 
             @php
-              $colors = $product->colors()->get();
+              $colors = $product->colors;
             @endphp
 
 
@@ -208,7 +232,7 @@
 
 
             @php
-              $guarantees = $product->guarantees()->get();
+              $guarantees = $product->guarantees;
             @endphp
 
 @if ($guarantees->count() != 0)
@@ -228,7 +252,7 @@
             @endif
             <p>
             <i class="fa fa-store-alt cart-product-selected-store me-1"></i>
-            @if ($product->marketable_number > 0 )
+            @if ($product->availableStock() > 0 )
 
             <span>کالا موجود در انبار</span>
 
@@ -379,8 +403,8 @@ $amazingSale = $product->activeAmazingSales();
           </section>
 
           <section class="">
-          @if ($product->marketable_number > 0)
-          <button id="next-level"  class="btn btn-danger d-block w-100" type="submit"">افزودن به سبد خرید</button>
+          @if ($product->availableStock() > 0)
+          <button id="next-level"  class="btn btn-danger d-block w-100" type="submit">افزودن به سبد خرید</button>
             @else
             <a id="next-level" class="btn btn-secondary d-block disabled">کالا ناموجود</a>
 

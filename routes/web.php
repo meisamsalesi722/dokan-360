@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Admin\User\RoleController;
 use App\Http\Controllers\Admin\Notify\SMSController;
@@ -495,6 +496,7 @@ Route::namespace('Auth')->group(function(){
 });
 
 Route::get('/' , [HomeController::class , 'home'])->name('customer.home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/products/{category?}' , [HomeController::class , 'products'])->name('customer.products');
 Route::get('page/{page:slug}' , [HomeController::class , 'page'])->name('customer.page');
 

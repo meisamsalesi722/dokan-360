@@ -4,7 +4,7 @@
 
         {{-- زیر دسته --}}
         <a href="{{ route('customer.products', [
-            'category' => $category->id,
+            'category' => $category->slug,
             'search' => request()->search,
             'sort' => request()->sort,
             'min_price' => request()->min_price,
@@ -24,7 +24,7 @@
             @foreach ($category->children as $child)
 
                 <a href="{{ route('customer.products', [
-                    'category' => $child->id,
+                    'category' => $child->slug,
                     'search' => request()->search,
                     'sort' => request()->sort,
                     'min_price' => request()->min_price,
