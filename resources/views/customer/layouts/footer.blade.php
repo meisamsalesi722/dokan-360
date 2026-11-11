@@ -35,39 +35,33 @@
             </section>
             <section class="row">
                 <section class="col-md">
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">شرایط و قوانین</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">درباره ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">تماس با ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">فرصت های شغلی</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">سوالات متداول</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.home') }}">صفحه اصلی</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.products') }}">فروشگاه</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.sales-process.cart') }}">سبد خرید</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.my-favorites') }}">لیست علاقه‌مندی</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.my-compare') }}">مقایسه محصولات</a></section>
                 </section>
 
                 <section class="col-md">
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">شرایط و قوانین</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">درباره ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">تماس با ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">فرصت های شغلی</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">سوالات متداول</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.profile') }}">پروفایل کاربری</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.orders') }}">سفارشات من</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.my-favorites') }}">علاقه‌مندی‌ها</a></section>
+                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.profile.my-compare') }}">لیست مقایسه</a></section>
                 </section>
 
                 <section class="col-md">
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">شرایط و قوانین</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">درباره ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">تماس با ما</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">فرصت های شغلی</a></section>
-                    <section><a class="text-decoration-none text-muted d-inline-block my-2" href="#">سوالات متداول</a></section>
+                    @foreach ($footerCategories as $footerCategory)
+                        <section><a class="text-decoration-none text-muted d-inline-block my-2" href="{{ route('customer.products', ['category' => $footerCategory->slug]) }}">{{ $footerCategory->name }}</a></section>
+                    @endforeach
                 </section>
 
                 <section class="col-md-5">
                     <section>
-                        <section class="text-dark fw-bold">با ما همراه باشید</section>
-                        <section class="my-3">
-                            <a href="#" class="text-muted text-decoration-none me-5"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="text-muted text-decoration-none me-5"><i class="fab fa-telegram"></i></a>
-                            <a href="#" class="text-muted text-decoration-none me-5"><i class="fab fa-whatsapp"></i></a>
-                            <a href="#" class="text-muted text-decoration-none me-5"><i class="fab fa-twitter"></i></a>
-                            <a href="#" class="text-muted text-decoration-none me-5"><i class="fab fa-linkedin"></i></a>
+                        <section class="text-dark fw-bold">خرید با اطمینان</section>
+                        <section class="text-muted footer-intro my-3">
+                            پرداخت امن، ضمانت اصل بودن کالا و ۷ روز بازگشت وجه؛ پشتیبانی ۲۴ ساعته در تمام روزهای هفته.
                         </section>
+                        <a class="btn btn-danger btn-sm" href="{{ route('customer.products') }}">شروع خرید</a>
                     </section>
                 </section>
             </section>

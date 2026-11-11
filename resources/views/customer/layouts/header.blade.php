@@ -9,7 +9,7 @@
 
                 <section class="d-flex justify-content-between align-items-center d-md-block">
                     <a class="text-decoration-none" href="{{ route('customer.home') }}"><img
-                            src="{{ asset('customer-assets/images/logo/8.png') }}" alt="logo"></a>
+                            src="{{ $siteLogo ?? asset('customer-assets/images/logo/8.png') }}" alt="logo"></a>
                     <button class="btn btn-link text-dark d-md-none" type="button" data-bs-toggle="offcanvas"
                         data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
                         <i class="fa fa-bars me-1"></i>
@@ -24,7 +24,7 @@
                         <section class="search-textbox">
                             <span><i class="fa fa-search"></i></span>
                             <form
-                                action="{{ route('customer.products' , request()->category ? request()->category->id : null) }}"
+                                action="{{ route('customer.products' , request()->category ? request()->category->slug : null) }}"
                                 method="get">
                                 <input id="search" type="text" class="" value="{{ request()->search }}"
                                     placeholder="جستجو ..." name="search" autocomplete="off">
@@ -126,8 +126,8 @@
                                 <section
                                     class="header-cart-dropdown-body-item d-flex justify-content-start align-items-center">
                                     <img class="flex-shrink-1"
-                                        src="{{ asset($cartItem->product->image['indexArray'][$cartItem->product->image['currentImage']]) }}"
-                                        alt="">
+                                        src="{{ $cartItem->product->imageUrl() }}"
+                                        alt="{{ $cartItem->product->name }}">
                                     <section class="w-100 text-truncate">
                                         <a class="text-decoration-none text-dark"
                                             href="{{ route('customer.market.product', $cartItem->product) }}">
@@ -157,8 +157,7 @@
                                     <section>مبلغ قابل پرداخت</section>
                                     <section> {{priceFormat($totalProductPrice - $totalDiscount)}} تومان</section>
                                 </section>
-                                <section class=""><a class="btn btn-danger btn-sm d-block" href="cart.html">ثبت
-                                        سفارش</a></section>
+                                <section class=""><a class="btn btn-danger btn-sm d-block" href="{{ route('customer.sales-process.cart') }}">ثبت سفارش</a></section>
                             </section>
                         </section>
                     </section>
@@ -880,28 +879,26 @@
                                         </section>
                                     </section>
                                 </section> --}}
-                                @php
-                                    $categories = App\Models\Market\ProductCategory::whereNull('parent_id')
-                                    ->with('children.children')
-                                    ->get();
-                                @endphp
-
                                 @include(
                                     'customer.layouts.partials.h-category',
-                                    ['categories' => $categories]
+                                    ['categories' => $headerCategories]
                                 )
 
                             </section>
                         </section>
                     </section>
                     <section class="border-start my-2 mx-1"></section>
-                    <section class="navbar-item"><a href="#">سوپرمارکت</a></section>
-                    <section class="navbar-item"><a href="#">تخفیف ها و پیشنهادها</a></section>
-                    <section class="navbar-item"><a href="#">آمازون من</a></section>
-                    <section class="navbar-item"><a href="#">آمازون پلاس</a></section>
-                    <section class="navbar-item"><a href="#">درباره ما</a></section>
-                    <section class="navbar-item"><a href="#">فروشنده شوید</a></section>
-                    <section class="navbar-item"><a href="#">فرصت های شغلی</a></section>
+                    <section class="navbar-item"><a href="{{ route('customer.products') }}">فروشگاه</a></section>
+                    <section class="navbar-item"><a href="{{ route('customer.products', ['sort' => 5]) }}">پرفروش‌ترین‌ها</a></section>
+                    @auth
+                        <section class="navbar-item"><a href="{{ route('customer.profile.profile') }}">حساب کاربری</a></section>
+                    @else
+                        <section class="navbar-item"><a href="{{ route('auth.customer.login-register-form') }}">ورود / ثبت نام</a></section>
+                    @endauth
+                    <section class="navbar-item"><a href="{{ route('customer.profile.orders') }}">سفارشات</a></section>
+                    <section class="navbar-item"><a href="{{ route('customer.profile.my-favorites') }}">علاقه‌مندی‌ها</a></section>
+                    <section class="navbar-item"><a href="{{ route('customer.profile.my-compare') }}">مقایسه</a></section>
+                    <section class="navbar-item"><a href="{{ route('customer.sales-process.cart') }}">سبد خرید</a></section>
 
                 </section>
 
@@ -911,484 +908,30 @@
                     aria-labelledby="offcanvasExampleLabel" style="z-index: 9999999;">
                     <section class="offcanvas-header">
                         <h5 class="offcanvas-title" id="offcanvasExampleLabel"><a class="text-decoration-none"
-                                href="{{ route('customer.home') }}"><img src="{{ asset('customer-assets/images/logo/8.png') }}" alt="logo"></a></h5>
+                                href="{{ route('customer.home') }}"><img src="{{ $siteLogo ?? asset('customer-assets/images/logo/8.png') }}" alt="logo"></a></h5>
                         <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                             aria-label="Close"></button>
                     </section>
                     <section class="offcanvas-body">
 
-                        <section class="navbar-item"><a href="#">سوپرمارکت</a></section>
-                        <section class="navbar-item"><a href="#">تخفیف ها و پیشنهادها</a></section>
-                        <section class="navbar-item"><a href="#">آمازون من</a></section>
-                        <section class="navbar-item"><a href="#">آمازون پلاس</a></section>
-                        <section class="navbar-item"><a href="#">درباره ما</a></section>
-                        <section class="navbar-item"><a href="#">فروشنده شوید</a></section>
-                        <section class="navbar-item"><a href="#">فرصت های شغلی</a></section>
+                        <section class="navbar-item"><a href="{{ route('customer.products') }}">فروشگاه</a></section>
+                        <section class="navbar-item"><a href="{{ route('customer.products', ['sort' => 5]) }}">پرفروش‌ترین‌ها</a></section>
+                        @auth
+                            <section class="navbar-item"><a href="{{ route('customer.profile.profile') }}">حساب کاربری</a></section>
+                        @else
+                            <section class="navbar-item"><a href="{{ route('auth.customer.login-register-form') }}">ورود / ثبت نام</a></section>
+                        @endauth
+                        <section class="navbar-item"><a href="{{ route('customer.profile.orders') }}">سفارشات</a></section>
+                        <section class="navbar-item"><a href="{{ route('customer.profile.my-favorites') }}">علاقه‌مندی‌ها</a></section>
+                        <section class="navbar-item"><a href="{{ route('customer.profile.my-compare') }}">مقایسه</a></section>
+                        <section class="navbar-item"><a href="{{ route('customer.sales-process.cart') }}">سبد خرید</a></section>
 
 
                         <hr class="border-bottom">
                         <section class="navbar-item"><a href="javascript:void(0)">دسته بندی</a></section>
                         <!-- start sidebar nav-->
                         <section class="sidebar-nav mt-2 px-3">
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">کالای دیجیتال <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">خودرو ابزار و تجهیزات صنعتی <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">مد و پوشاک <i class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">اسباب بازی، کودک و نوزاد <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">کالاهای سوپرمارکتی <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">زیبایی و سلامت <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">خانه و آشپزخانه <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">کتاب، لوازم تحریر و هنر <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">ورزش و سفر <i class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-                            <section class="sidebar-nav-item">
-                                <span class="sidebar-nav-item-title">محصولات بومی و محلی <i
-                                        class="fa fa-angle-left"></i></span>
-                                <section class="sidebar-nav-sub-wrapper">
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                    <section class="sidebar-nav-sub-item">
-                                        <span class="sidebar-nav-sub-item-title"><a href="#">لوازم جانبی موبایل</a><i
-                                                class="fa fa-angle-left"></i></span>
-                                        <section class="sidebar-nav-sub-sub-wrapper">
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هدست</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">اسپیکر موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">پاوربانک</a></section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هندزفری بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">قاب موبایل</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">هولدر نگهدارنده</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">شارژر بیسیم</a>
-                                            </section>
-                                            <section class="sidebar-nav-sub-sub-item"><a href="#">مونوپاد</a></section>
-                                        </section>
-                                    </section>
-                                </section>
-                            </section>
-
+                            @include('customer.layouts.partials.mobile-category', ['categories' => $headerCategories])
                         </section>
                         <!--end sidebar nav-->
 

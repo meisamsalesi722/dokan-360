@@ -67,7 +67,14 @@ $(document).ready(function(){
         dots:false,
         autoplay:false,
         autoHeight: false,
-        items: 5
+        items: 5,
+        responsive:{
+            0:{ items:2, margin:8, nav:false },
+            576:{ items:3, margin:8, nav:false },
+            768:{ items:3, margin:10, nav:true },
+            992:{ items:4, margin:10, nav:true },
+            1200:{ items:5, margin:10, nav:true }
+        }
     });
 
 
@@ -82,7 +89,13 @@ $(document).ready(function(){
         autoplayHoverPause:true,
         animateOut: 'fadeOut',
         animateIn: 'fadeIn',
-        items: 5
+        items: 5,
+        responsive:{
+            0:{ items:3, margin:8, nav:false },
+            576:{ items:4, margin:8, nav:false },
+            768:{ items:4, margin:10, nav:true },
+            992:{ items:5, margin:10, nav:true }
+        }
     });
 
 
@@ -103,6 +116,20 @@ $(document).ready(function(){
 //end owlcarousel
 
 
+
+
+//start bootstrap 5 toast compatibility
+$(document).ready(function() {
+    if (window.bootstrap && bootstrap.Toast && !$.fn.toast) {
+        $.fn.toast = function(action) {
+            return this.each(function() {
+                var toast = bootstrap.Toast.getOrCreateInstance(this);
+                action === 'hide' ? toast.hide() : toast.show();
+            });
+        };
+    }
+});
+//end bootstrap 5 toast compatibility
 
 
 //start tooltip

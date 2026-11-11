@@ -879,3 +879,17 @@ body {
     font-size: 0.8rem;
 }
 
+@media (max-width: 575.98px) {
+    .lazyload-item-wrapper {
+        padding: 0.4rem;
+    }
+
+    .product-link {
+        padding: 0.4rem;
+    }
+
+    .brand-item img {
+        max-width: 100%!important;
+    }
+}
+
