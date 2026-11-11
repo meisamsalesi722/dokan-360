@@ -555,7 +555,7 @@
         })
 
         //edit
-        var addresses = {!! auth()->user()->addresses !!}
+        var addresses = @json(auth()->user()->addresses)
 
         addresses.map(function(address) {
                 var id = address.id;

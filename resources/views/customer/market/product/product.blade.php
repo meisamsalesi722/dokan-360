@@ -566,7 +566,7 @@ $amazingSale = $product->activeAmazingSales();
             </section>
           </section>
           <section class="product-comment-body @if($comment->answers->isNotEmpty()) border-bottom @endif">
-            {!! $comment->body !!}
+            {!! nl2br(e(str_replace('<br/>', "\n", $comment->body))) !!}
           </section>
 
 
@@ -589,7 +589,7 @@ $amazingSale = $product->activeAmazingSales();
             </section>
           </section>
           <section class="product-comment-body @if($commentAnswer->answers->isNotEmpty()) border-bottom @endif">
-            {!! $commentAnswer->body !!}
+            {!! nl2br(e(str_replace('<br/>', "\n", $commentAnswer->body))) !!}
           </section>
           </section>
 
