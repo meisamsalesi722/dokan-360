@@ -12,8 +12,13 @@ use Illuminate\Support\Facades\Auth;
 class ProductController extends Controller
 {
     public function product(Product $product){
+        abort_unless((int) $product->status === 1, 404);
+
         $product->load([
+            'brand',
             'colors',
+            'guarantees',
+            'images',
             'approvedComments.user',
             'approvedComments.answers.user',
         ]);
@@ -24,6 +29,7 @@ class ProductController extends Controller
                 $query->where('users.id', auth()->id());
             },
         ])
+            ->where('status', 1)
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->take(10)

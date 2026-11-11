@@ -21,17 +21,26 @@ class HomeController extends Controller
         $bottomBanner = Banner::where('position', 3)->where('status', 1)->first();
 
         $brands = Brand::all();
-        // $mostVisitedProducts = Product::latest()->take(10)->get();
-$mostVisitedProducts = Product::with('colors')
-    ->withExists([
-        'users as is_favorite' => function ($query) {
-            $query->where('users.id', auth()->id());
-        }
-    ])
-    ->latest()
-    ->take(10)
-    ->get();
-        $offerVisitedProducts = Product::with('colors')->latest()->take(10)->get();
+        $mostVisitedProducts = Product::with('colors')
+            ->where('status', 1)
+            ->withExists([
+                'users as is_favorite' => function ($query) {
+                    $query->where('users.id', auth()->id());
+                }
+            ])
+            ->latest()
+            ->take(10)
+            ->get();
+        $offerVisitedProducts = Product::with('colors')
+            ->where('status', 1)
+            ->withExists([
+                'users as is_favorite' => function ($query) {
+                    $query->where('users.id', auth()->id());
+                }
+            ])
+            ->latest()
+            ->take(10)
+            ->get();
         return view('customer.home', compact('slideShowImages', 'topBanners', 'middleBanners', 'bottomBanner', 'brands', 'mostVisitedProducts', 'offerVisitedProducts'));
     }
 
@@ -55,7 +64,7 @@ $mostVisitedProducts = Product::with('colors')
             $findChildren($category->id);
         }
 
-        $productModel = Product::query();
+        $productModel = Product::query()->where('status', 1);
 
         if ($categoryIds->isNotEmpty()) {
             $productModel->whereIn('category_id', $categoryIds);
@@ -63,7 +72,7 @@ $mostVisitedProducts = Product::with('colors')
 
         //get brands
         $brands = Brand::all();
-        $categories = ProductCategory::whereNull('parent_id')->get();
+        $categories = ProductCategory::whereNull('parent_id')->where('status', 1)->with('children.children')->get();
 
 
         //switch for set sort filtering
@@ -129,7 +138,7 @@ $mostVisitedProducts = Product::with('colors')
             }
         }
 
-        return view('customer.market.product.products', compact('products' , 'brands' , 'sellectedBrandsArray' , 'categories'));
+        return view('customer.market.product.products', compact('products' , 'brands' , 'sellectedBrandsArray' , 'categories' , 'category'));
     }
 
     public function page(Page $page)

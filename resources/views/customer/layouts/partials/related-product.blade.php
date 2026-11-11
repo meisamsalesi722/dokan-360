@@ -29,9 +29,13 @@
             <section class="lazyload-item-wrapper">
               <section class="product">
                 <section class="product-add-to-cart">
-                  <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید">
-                    <i class="fa fa-cart-plus"></i>
-                  </a>
+                  <form action="{{ route('customer.sales-process.add-to-cart', $relatedProduct->slug) }}" method="post" class="d-inline">
+                    @csrf
+                    <input type="hidden" name="number" value="1">
+                    <button type="submit" class="border-0 bg-transparent p-0" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید">
+                      <i class="fa fa-cart-plus"></i>
+                    </button>
+                  </form>
                 </section>
                 @guest
 
@@ -68,7 +72,7 @@
                 @endauth
               <a class="product-link" href="{{ route('customer.market.product' , $relatedProduct->slug) }}">
               <section class="product-image">
-                <img class="" src="{{ asset($relatedProduct->image['indexArray'][$relatedProduct->image['currentImage']]) }}" alt="{{ $relatedProduct->title }}">
+                <img class="" src="{{ $relatedProduct->imageUrl() }}" alt="{{ $relatedProduct->name }}" loading="lazy" decoding="async">
               </section>
               <section class="product-colors"></section>
               <section class="product-name"><h3>{{ Str::limit($relatedProduct->name ,20 ) }}</h3></section>

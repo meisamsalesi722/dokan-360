@@ -29,4 +29,23 @@ class Brand extends Model
     public function products(){
         return $this->hasMany(Product::class);
     }
+
+    public function logoUrl(): string
+    {
+        $logo = $this->logo;
+
+        if (! is_array($logo)) {
+            return asset($logo ?: 'customer-assets/images/product-placeholder.svg');
+        }
+
+        $size = $logo['currentImage'] ?? 'medium';
+        $path = $logo['indexArray'][$size] ?? $logo['indexArray']['medium'] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
+
+    public function displayName(): string
+    {
+        return $this->persian_name ?: $this->original_name ?: '';
+    }
 }

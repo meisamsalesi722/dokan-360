@@ -51,7 +51,7 @@
           <tr>
             <th>{{ $loop->iteration }}</th>
             <td>{{ $product->name }}</td>
-            <td><img src="{{asset($product->image['indexArray'][$product->image['currentImage']])}}" class="max-height-2rem" alt=""></td>
+            <td><img src="{{ $product->imageUrl() }}" class="max-height-2rem" alt="{{ $product->name }}"></td>
             <td>{{$product->marketable_number}}</td>
             <td>{{$product->frozen_number}}</td>
             <td>{{ $product->sold_number }}</td>

@@ -75,7 +75,11 @@ Class ImageService extends ImageToolsService{
   }
 
   public function deleteImage($imagePath){
-    if(file_exists($imagePath)){
+    if(!file_exists($imagePath)){
+      $imagePath = public_path($imagePath);
+    }
+
+    if(is_file($imagePath)){
       unlink($imagePath);
     };
   }

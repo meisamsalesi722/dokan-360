@@ -52,9 +52,9 @@
 <td>
     @if($brand->logo)
         <img
-            src="{{ asset($brand->logo['indexArray'][$brand->logo['currentImage']]) }}"
+            src="{{ $brand->logoUrl() }}"
             class="max-height-2rem"
-            alt="{{ $brand->persian_name }}"
+            alt="{{ $brand->displayName() }}"
             width="100"
             height="50"
         >

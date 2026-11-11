@@ -99,8 +99,11 @@ class GalleryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Product $product , Gallery $gallery)
+    public function destroy(Product $product , Gallery $gallery, ImageService $imageService)
     {
+        if (!empty($gallery->image)) {
+            $imageService->deleteIndex($gallery->image);
+        }
         $gallery->delete();
         return redirect()->route('admin.market.gallery.index' , $product->id)->with('swal-success', 'عکس شما با موفقیت حذف شد');    
 

@@ -83,9 +83,13 @@
                                         <section class="lazyload-item-wrapper">
                                             <section class="product">
                                                 <section class="product-add-to-cart">
-                                                    <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید">
-                                                        <i class="fa fa-cart-plus"></i>
-                                                    </a>
+                                                    <form action="{{ route('customer.sales-process.add-to-cart', $mostVisitedProduct->slug) }}" method="post" class="d-inline">
+                                                        @csrf
+                                                        <input type="hidden" name="number" value="1">
+                                                        <button type="submit" class="border-0 bg-transparent p-0" data-bs-toggle="tooltip" data-bs-placement="left" title="افزودن به سبد خرید">
+                                                            <i class="fa fa-cart-plus"></i>
+                                                        </button>
+                                                    </form>
                                                 </section>
                                                 @guest
 
@@ -122,9 +126,7 @@
                                                 @endauth 
                                                 <a class="product-link" href="{{ route('customer.market.product' , $mostVisitedProduct->slug) }}">
                                                     <section class="product-image">
-                                                        @if($mostVisitedProduct->image)
-                                                            <img class="" src="{{ asset($mostVisitedProduct->image['indexArray'][$mostVisitedProduct->image['currentImage']]) }}" alt="{{ $mostVisitedProduct->title }}">
-                                                        @endif
+                                                        <img class="" src="{{ $mostVisitedProduct->imageUrl() }}" alt="{{ $mostVisitedProduct->name }}" loading="lazy" decoding="async">
                                                     </section>
                                                     <section class="product-colors"></section>
                                                     <section class="product-name"><h3>{{ Str::limit($mostVisitedProduct->name ,20 ) }}</h3></section>
@@ -169,7 +171,7 @@
                     @foreach ($middleBanners as $middleBanner)
                     <section class="col-12 col-md-6 mt-2 mt-md-0">
                         <a href="{{ urldecode($middleBanner->url) }}" class="d-block">
-                            <img class="d-block rounded-2 w-100" src="{{ $middleBanner->image }}" alt="{{ $middleBanner->title }}">
+                            <img class="d-block rounded-2 w-100" src="{{ asset($middleBanner->image) }}" alt="{{ $middleBanner->title }}">
                         </a>
                     </section>
                     
@@ -222,7 +224,7 @@
 
                                                 @auth
 
-                                                @if (@$offerVisitedProduct->users->contains(auth()->user()->id))
+                                                @if ($offerVisitedProduct->is_favorite)
                                                 
                                                     <section class="product-add-to-favorite">
                                                         <button  class="btn bg-light btn-sm text-decoration-none opacity-65" data-url="{{ route('customer.market.product.add-to-favorite',$offerVisitedProduct) }}" data-bs-toggle="tooltip" data-bs-placement="left" title="حذف از علاقه مندی">
@@ -245,9 +247,7 @@
                                                 @endauth
                                                 <a class="product-link" href="{{ route('customer.market.product' , $offerVisitedProduct->slug) }}">
                                                     <section class="product-image">
-                                                        @if($offerVisitedProduct->image)
-                                                            <img class="" src="{{ asset($offerVisitedProduct->image['indexArray'][$offerVisitedProduct->image['currentImage']]) }}" alt="{{ $offerVisitedProduct->title }}">
-                                                        @endif
+                                                        <img class="" src="{{ $offerVisitedProduct->imageUrl() }}" alt="{{ $offerVisitedProduct->name }}" loading="lazy" decoding="async">
                                                     </section>
                                                     <section class="product-colors"></section>
                                                     <section class="product-name"><h3>{{ Str::limit($offerVisitedProduct->name ,20 ) }}</h3></section>
@@ -294,7 +294,7 @@
                 <section class="row py-4">
                     <section class="col">
                     <a href="{{ urldecode($bottomBanner->url) }}" class="d-block">
-                        <img class="d-block rounded-2 w-100" src="{{ $bottomBanner->image }}" alt="{{ $bottomBanner->title }}">
+                        <img class="d-block rounded-2 w-100" src="{{ asset($bottomBanner->image) }}" alt="{{ $bottomBanner->title }}">
                     </a>
                     </section>
                 </section>
@@ -328,10 +328,8 @@
                                 
                                 <section class="item">
                                     <section class="brand-item">
-                                        <a href="{{ route('customer.products' , ['brands[]' => $brand->id]) }}">
-                                            @if($brand->logo)
-                                                <img class="rounded-2" src="{{ $brand->logo['indexArray'][$brand->logo['currentImage']] }}" alt="{{ $brand->title }}">
-                                            @endif
+                                        <a href="{{ route('customer.products' , ['brands' => [$brand->id]]) }}">
+                                            <img class="rounded-2" src="{{ $brand->logoUrl() }}" alt="{{ $brand->displayName() }}" loading="lazy" decoding="async">
                                         </a>
                                     </section>
                                 </section>

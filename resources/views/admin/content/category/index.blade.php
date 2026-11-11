@@ -59,7 +59,7 @@
               <td>{{substr($postCategory->description ,3 ,60). '. . .'}}</td>
               <td>{{$postCategory->slug}}</td>
               <td>
-                <img src="{{asset($postCategory->image['indexArray'][$postCategory->image['currentImage']] )}}" alt="" width="40" height="40">
+                <img src="{{ $postCategory->imageUrl() }}" alt="{{ $postCategory->name }}" width="40" height="40">
               </td>
               <td>{{$postCategory->tags}}</td>
               <td>

@@ -28,6 +28,11 @@ class ProductCategory extends Model
 
     protected $fillable = ['name' , 'description', 'slug' , 'image' ,'status' , 'tags', 'show_in_menu' , 'parent_id'];
 
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
 
     public function parent(){
         return $this->BelongsTo($this,'parent_id')->with('parent');
@@ -45,6 +50,16 @@ class ProductCategory extends Model
         
     }
 
-    
+    public function imageUrl(?string $size = null): string
+    {
+        $image = $this->image;
+        if (! is_array($image)) {
+            return asset('customer-assets/images/product-placeholder.svg');
+        }
+        $size = $size ?: ($image['currentImage'] ?? 'medium');
+        $path = $image['indexArray'][$size] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
         
 }

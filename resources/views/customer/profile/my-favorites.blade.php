@@ -32,7 +32,7 @@
                         @forelse(auth()->user()->products as $product)
 
                         <section class="cart-item d-flex py-3">
-                            <section class="cart-img align-self-start flex-shrink-1"><img src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt=""></section>
+                            <section class="cart-img align-self-start flex-shrink-1"><img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy" decoding="async"></section>
                             <section class="align-self-start w-100">
                                 <p class="fw-bold">{{ $product->name }}</p>
 

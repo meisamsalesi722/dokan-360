@@ -122,8 +122,11 @@ class CategoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ProductCategory $productCategory)
+    public function destroy(ProductCategory $productCategory, ImageService $imageService)
     {
+        if (!empty($productCategory->image)) {
+            $imageService->deleteIndex($productCategory->image);
+        }
         $result = $productCategory->delete();
         if ($result) {
             return redirect()->route('admin.market.category.index')->with('swal-success', 'دسته بندی شما با موفقیت حذف شد');

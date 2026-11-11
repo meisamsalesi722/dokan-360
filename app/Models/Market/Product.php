@@ -25,6 +25,24 @@ class Product extends Model
         'image' => 'array',
     ];
 
+    public function getImageAttribute($value)
+    {
+        $decoded = is_string($value) ? json_decode($value, true) : null;
+
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+
+        // Older rows stored a single public path instead of the panel index array.
+        if (is_string($value) && $value !== '') {
+            return [
+                'indexArray' => ['large' => $value, 'medium' => $value, 'small' => $value],
+                'currentImage' => 'medium',
+            ];
+        }
+
+        return $value;
+    }
 
     public function sluggable(): array{
         return[
@@ -37,6 +55,25 @@ class Product extends Model
     protected $fillable = ['name' , 'introduction', 'slug' , 'image' ,'status' , 'tags', 'veight' , 'length', 'width', 'height', 'price', 'marketable', 'sold_number', 'frozen_number', 'marketable_number', 'brand_id', 'category_id', 'published_at'];
 
     
+    public function availableStock(): int
+    {
+        return max(0, (int) $this->marketable_number - (int) $this->frozen_number);
+    }
+
+    public function imageUrl(?string $size = null): string
+    {
+        $image = $this->image;
+
+        if (! is_array($image)) {
+            return asset('customer-assets/images/product-placeholder.svg');
+        }
+
+        $size = $size ?: ($image['currentImage'] ?? 'medium');
+        $path = $image['indexArray'][$size] ?? $image['indexArray']['medium'] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
+
     public function category(){
         return $this->BelongsTo(ProductCategory::class);
     }

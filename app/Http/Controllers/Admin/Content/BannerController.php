@@ -109,8 +109,11 @@ class BannerController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Banner $banner)
+    public function destroy(Banner $banner, ImageService $imageService)
     {
+        if (!empty($banner->image)) {
+            $imageService->deleteImage($banner->image);
+        }
         $result = $banner->delete();
         if ($result) {
             return redirect()->route('admin.content.banner.index')->with('swal-success', 'دسته بنر با موفقیت حذف شد');

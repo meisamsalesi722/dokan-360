@@ -45,6 +45,18 @@ class Post extends Model
         return $this->morphMany('App\Models\Content\Comment', 'commentable');
     }
 
+    public function imageUrl(?string $size = null): string
+    {
+        $image = $this->image;
+        if (! is_array($image)) {
+            return asset('customer-assets/images/product-placeholder.svg');
+        }
+        $size = $size ?: ($image['currentImage'] ?? 'medium');
+        $path = $image['indexArray'][$size] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
+
 
 
 }

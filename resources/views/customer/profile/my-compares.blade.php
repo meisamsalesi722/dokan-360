@@ -40,7 +40,7 @@
                             <tbody>
                                 @foreach ($products as $product)
                                 <tr>
-                                        <td><img src="{{ asset($product->image['indexArray'][$product->image['currentImage']]) }}" alt="" width="100" height="100"></td>
+                                        <td><img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="100" height="100" loading="lazy" decoding="async"></td>
                                         <td>
                                             {{ Str::limit($product->name , 40) }}   <br>
                                             <form action="{{ route('customer.market.product.remove-compare', $product) }}" method="POST" class="d-inline">

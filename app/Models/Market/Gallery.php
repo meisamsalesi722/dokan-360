@@ -22,4 +22,18 @@ class Gallery extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function imageUrl(): string
+    {
+        $image = $this->image;
+
+        if (! is_array($image)) {
+            return asset($image ?: 'customer-assets/images/product-placeholder.svg');
+        }
+
+        $size = $image['currentImage'] ?? 'medium';
+        $path = $image['indexArray'][$size] ?? $image['indexArray']['medium'] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
+
 }

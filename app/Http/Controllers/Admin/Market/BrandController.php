@@ -118,8 +118,11 @@ class BrandController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Brand $brand)
+    public function destroy(Brand $brand, ImageService $imageService)
     {
+        if (!empty($brand->logo)) {
+            $imageService->deleteIndex($brand->logo);
+        }
         $result = $brand->delete();
         return redirect()->route('admin.market.brand.index')->with('swal-success', ' برند شما با موفقیت حذف شد');
     }

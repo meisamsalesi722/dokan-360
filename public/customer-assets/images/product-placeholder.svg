@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-label="Product image placeholder">
+  <rect width="640" height="640" fill="#f1f3f5"/>
+  <g fill="none" stroke="#adb5bd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="170" y="210" width="300" height="230" rx="18"/>
+    <path d="M170 380l85-80 70 65 55-45 90 80"/>
+    <circle cx="390" cy="280" r="28"/>
+  </g>
+</svg>

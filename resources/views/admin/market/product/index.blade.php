@@ -52,7 +52,7 @@
             <th>{{$product->name}}</th>
             <td>
               @if($product->image)
-                <img src="{{asset($product->image['indexArray'][$product->image['currentImage']])}}" class="max-height-2rem" alt="">
+                <img src="{{ $product->imageUrl() }}" class="max-height-2rem" alt="{{ $product->name }}">
               
                 @else
                   تصویری وارد نشده است

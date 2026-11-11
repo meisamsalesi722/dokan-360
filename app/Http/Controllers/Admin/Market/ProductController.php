@@ -221,8 +221,17 @@ class ProductController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Product $product)
+    public function destroy(Product $product, ImageService $imageService)
     {
+        if (!empty($product->image)) {
+            $imageService->deleteIndex($product->image);
+        }
+        foreach ($product->images()->get() as $gallery) {
+            if (!empty($gallery->image)) {
+                $imageService->deleteIndex($gallery->image);
+            }
+            $gallery->delete();
+        }
         $product->delete();
         return redirect()->route('admin.market.product.index')->with('swal-success', 'محصول شما با موفقیت حذف شد');
     }

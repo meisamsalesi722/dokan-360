@@ -23,5 +23,17 @@ class PostCategory extends Model
 
     
     protected $fillable = ['name' , 'description', 'slug' , 'image' ,'status' , 'tags'];
+
+    public function imageUrl(?string $size = null): string
+    {
+        $image = $this->image;
+        if (! is_array($image)) {
+            return asset('customer-assets/images/product-placeholder.svg');
+        }
+        $size = $size ?: ($image['currentImage'] ?? 'medium');
+        $path = $image['indexArray'][$size] ?? null;
+
+        return asset($path ?: 'customer-assets/images/product-placeholder.svg');
+    }
     
 }

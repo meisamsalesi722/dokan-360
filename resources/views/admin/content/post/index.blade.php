@@ -54,7 +54,7 @@
               <th>{{$key += 1}}</th>
               <td>{{$post->title}}</td>
               <td>
-                <img src="{{asset($post->image['indexArray'][$post->image['currentImage']] )}}"  alt="" width="40" height="40">
+                <img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" width="40" height="40">
               </td>
               <td>{{$post->tags}}</td>
               <td>{{jalaliDate($post->published_at)}}</td>
