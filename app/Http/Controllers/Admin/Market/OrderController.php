@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin\Market;
 
 use App\Models\Market\Order;
-use Illuminate\Http\Request;
+use App\Models\Market\Product;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -71,33 +72,73 @@ class OrderController extends Controller
         return back();
     }
     public function changeOrderStatus(Order $order){
-        switch ($order->order_status) {
-            case 1:
-                $order->order_status = 2;
-                break;
-                case 2:
+        $newStatus = match ((int) $order->order_status) {
+            1 => 2,
+            2 => 3,
+            3 => 4,
+            4 => 5,
+            default => 1,
+        };
 
-                $order->order_status = 3;
-                break;
-                case 3:
-
-                    $order->order_status = 4;
-                    break;
-                    case 4:
-
-                        $order->order_status = 5;
-                        break;
-
-                    default:
-                    $order->order_status = 1;
-
+        if ($newStatus === 4) {
+            $this->cancelOrderAndRestoreStock($order);
+            return back();
         }
-        $order->save();
+
+        $order->update(['order_status' => $newStatus]);
         return back();
     }
+
     public function cancelOrder(Order $order){
-        $order->order_status = 4;
-        $order->save();
+        $this->cancelOrderAndRestoreStock($order);
         return back();
+    }
+
+    private function cancelOrderAndRestoreStock(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $lockedOrder || in_array((int) $lockedOrder->order_status, [4, 5], true)) {
+                return;
+            }
+
+            $orderItems = $lockedOrder->orderItems()->get();
+            $products = Product::whereIn('id', $orderItems->pluck('product_id')->unique())
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($orderItems as $orderItem) {
+                $product = $products->get($orderItem->product_id);
+
+                if (! $product) {
+                    continue;
+                }
+
+                if ((int) $lockedOrder->payment_status === 1) {
+                    $product->update([
+                        'marketable_number' => (int) $product->marketable_number + (int) $orderItem->number,
+                        'sold_number' => max(0, (int) $product->sold_number - (int) $orderItem->number),
+                    ]);
+                } else {
+                    $product->update([
+                        'frozen_number' => max(0, (int) $product->frozen_number - (int) $orderItem->number),
+                    ]);
+                }
+            }
+
+            if ($lockedOrder->payment && (int) $lockedOrder->payment->status === 0) {
+                $lockedOrder->payment->update(['status' => 2]);
+                $lockedOrder->payment->paymentable?->update(['status' => 2]);
+            }
+
+            if ((int) $lockedOrder->payment_status === 1) {
+                $lockedOrder->payment_status = 2;
+            }
+
+            $lockedOrder->order_status = 4;
+            $lockedOrder->save();
+        });
     }
 }

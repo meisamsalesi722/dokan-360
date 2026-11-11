@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Customer\SalesProcess;
 
 use App\Models\Province;
 use App\Models\Market\Order;
-use Illuminate\Http\Request;
 use App\Models\Market\Adress;
+use App\Models\Market\Product;
 use App\Models\Market\CartItem;
 use App\Models\Market\Delivery;
 use App\Models\Market\OrderItem;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\Market\CommonDiscount;
+use RuntimeException;
 use App\Http\Requests\Customer\SalesProcess\StoreAddressRequest;
 use App\Http\Requests\Customer\SalesProcess\UpdateAddressRequest;
 use App\Http\Requests\Customer\SalesProcess\ChoosAddressAndDeliveryRequest;
@@ -98,58 +100,83 @@ class AddressController extends Controller
 
         $cartItems = CartItem::with(['product', 'color', 'guarantee'])->where('user_id', $user->id)->get();
 
-        $totalFinalPrice = 0;
-        $totalFinalDiscountPriceWithNumbers = 0;
-
-        foreach ($cartItems as $cartItem) {
-            $totalFinalPrice += $cartItem->cartItemFinalPrice();
-            $totalFinalDiscountPriceWithNumbers += $cartItem->cartItemFinalDiscount();
+        if ($cartItems->isEmpty()) {
+            return redirect()->route('customer.sales-process.cart');
         }
 
-        $commonDiscount = CommonDiscount::where([['status', 1], ['start_date', '<', now()], ['end_date', '>', now()]])->first();
-        $commonPercentageDiscountAmount = 0;
+        try {
+            DB::transaction(function () use ($user, $address, $delivery, $delivery_amount, $cartItems) {
+                $products = Product::whereIn('id', $cartItems->pluck('product_id'))
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
 
-        if ($commonDiscount && $totalFinalPrice >= $commonDiscount->minimal_order_amount) {
-            $commonPercentageDiscountAmount = $totalFinalPrice * ($commonDiscount->percentage / 100);
-            if ($commonPercentageDiscountAmount > $commonDiscount->discount_ceiling) {
-                $commonPercentageDiscountAmount = $commonDiscount->discount_ceiling;
-            }
+                foreach ($cartItems as $cartItem) {
+                    $product = $products->get($cartItem->product_id);
 
-            $totalFinalPrice -= $commonPercentageDiscountAmount;
-        }
+                    if (! $product || ! $product->marketable || $cartItem->number > $product->availableStock()) {
+                        throw new RuntimeException('insufficient_stock');
+                    }
+                }
 
-        $order = Order::updateOrCreate(
-            ['user_id' => $user->id, 'order_status' => 0],
-            [
-                'adress_id' => $address->id,
-                'payment_status' => 0,
-                'delivery_id' => $delivery->id,
-                'delivery_amount' => $delivery_amount,
-                'delivery_status' => 0,
-                'copan_id' => null,
-                'order_copan_discount_amount' => 0,
-                'common_discount_id' => $commonDiscount?->id,
-                'order_final_amount' => $totalFinalPrice + $delivery_amount,
-                'original_price' => $totalFinalPrice + $delivery_amount,
-                'order_discount_amount' => $totalFinalDiscountPriceWithNumbers,
-                'order_common_discount_amount' => $commonPercentageDiscountAmount,
-                'order_total_products_discount_amount' => $commonPercentageDiscountAmount + $totalFinalDiscountPriceWithNumbers,
-            ]
-        );
+                $totalFinalPrice = 0;
+                $totalFinalDiscountPriceWithNumbers = 0;
 
-        foreach ($cartItems as $cartItem) {
-            OrderItem::updateOrCreate(
-                [
-                    'order_id' => $order->id,
-                    'product_id' => $cartItem->product_id,
-                    'color_id' => $cartItem->color_id,
-                    'guarantee_id' => $cartItem->guarantee_id,
-                ],
-                [
-                    'number' => $cartItem->number,
-                    'prodcut' => json_encode($cartItem->product),
-                ]
-            );
+                foreach ($cartItems as $cartItem) {
+                    $totalFinalPrice += $cartItem->cartItemFinalPrice();
+                    $totalFinalDiscountPriceWithNumbers += $cartItem->cartItemFinalDiscount();
+                }
+
+                $commonDiscount = CommonDiscount::where([['status', 1], ['start_date', '<', now()], ['end_date', '>', now()]])->first();
+                $commonPercentageDiscountAmount = 0;
+
+                if ($commonDiscount && $totalFinalPrice >= $commonDiscount->minimal_order_amount) {
+                    $commonPercentageDiscountAmount = $totalFinalPrice * ($commonDiscount->percentage / 100);
+                    if ($commonPercentageDiscountAmount > $commonDiscount->discount_ceiling) {
+                        $commonPercentageDiscountAmount = $commonDiscount->discount_ceiling;
+                    }
+
+                    $totalFinalPrice -= $commonPercentageDiscountAmount;
+                }
+
+                $order = Order::updateOrCreate(
+                    ['user_id' => $user->id, 'order_status' => 0],
+                    [
+                        'adress_id' => $address->id,
+                        'payment_status' => 0,
+                        'delivery_id' => $delivery->id,
+                        'delivery_amount' => $delivery_amount,
+                        'delivery_status' => 0,
+                        'copan_id' => null,
+                        'order_copan_discount_amount' => 0,
+                        'common_discount_id' => $commonDiscount?->id,
+                        'order_final_amount' => $totalFinalPrice + $delivery_amount,
+                        'original_price' => $totalFinalPrice + $delivery_amount,
+                        'order_discount_amount' => $totalFinalDiscountPriceWithNumbers,
+                        'order_common_discount_amount' => $commonPercentageDiscountAmount,
+                        'order_total_products_discount_amount' => $commonPercentageDiscountAmount + $totalFinalDiscountPriceWithNumbers,
+                    ]
+                );
+
+                foreach ($cartItems as $cartItem) {
+                    OrderItem::updateOrCreate(
+                        [
+                            'order_id' => $order->id,
+                            'product_id' => $cartItem->product_id,
+                            'color_id' => $cartItem->color_id,
+                            'guarantee_id' => $cartItem->guarantee_id,
+                        ],
+                        [
+                            'number' => $cartItem->number,
+                            'prodcut' => json_encode($cartItem->product),
+                            'amazing_sale_objrct' => json_encode(null),
+                        ]
+                    );
+                }
+            });
+        } catch (RuntimeException $exception) {
+            return redirect()->route('customer.sales-process.cart')
+                ->with('alert-section-error', 'موجودی برخی از محصولات سبد خرید کافی نیست');
         }
 
         return redirect()->route('customer.sales-process.payment');

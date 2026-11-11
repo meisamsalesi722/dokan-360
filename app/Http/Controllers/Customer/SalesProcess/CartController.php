@@ -7,6 +7,9 @@ use App\Models\Market\Product;
 use App\Models\Market\CartItem;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\Market\Guarantee;
+use App\Models\Market\ProductColor;
 
 class CartController extends Controller
 {
@@ -28,63 +31,94 @@ class CartController extends Controller
             'number.*' => 'numeric|min:1|max:5',
         ]);
 
-        $cartItems = CartItem::where('user_id' , auth()->id())->get();
+        $cartItems = CartItem::with('product')->where('user_id' , auth()->id())->get();
+        $errors = [];
 
         foreach($cartItems as $cartItem){
 
-            if(isset($validated['number'][$cartItem->id])){
-                $cartItem->update(['number' => $validated['number'][$cartItem->id]]);
+            if(!isset($validated['number'][$cartItem->id])){
+                continue;
             }
+
+            $number = (int) $validated['number'][$cartItem->id];
+            $product = $cartItem->product;
+
+            if(!$product || !$product->marketable || $number > $product->availableStock()){
+                $errors['number.'.$cartItem->id] = 'موجودی این محصول کمتر از تعداد درخواستی است';
+                continue;
+            }
+
+            $cartItem->update(['number' => $number]);
         }
+
+        if($errors !== []){
+            return back()->withErrors($errors)->withInput();
+        }
+
         return redirect()->route('customer.sales-process.address-and-delivery');
     }
 
     public function addToCart(Product $product ,Request $request ){
-        if(Auth::check()){
-
-            $request->validate([
-                'color' => 'nullable|exists:product_colors,id',
-                'guarantee' => 'nullable|exists:guarantees,id',
-                'number' => 'numeric|min:1|max:5',
-            ]);
-
-            $cartItems = CartItem::where('user_id' , auth()->user()->id)->where('product_id' ,$product->id)->get();
-
-            if(!isset($request->color)){
-                $request['color'] = null;
-            }
-            if(!isset($request->guarantee)){
-                $request['guarantee'] = null;
-            }
-
-            foreach($cartItems as $cartItem){
-                if($request->color == $cartItem->color_id && $request->guarantee == $cartItem->guarantee_id){
-                    if($cartItem->number != $request->number){
-
-                        $cartItem->update(['number' => $request->number]);
-
-                    }
-                        return back()->with('alert-section-success' , 'محصول شما با موفقت ویرایش شد');
-                    
-                }
-            }
-
-            
-            $inputs = [];
-            $inputs['color_id'] = $request->color;
-            $inputs['guarantee_id'] = $request->guarantee;
-            $inputs['user_id'] = auth()->user()->id;
-            $inputs['product_id'] = $product->id;
-            $inputs['number'] = $request->number;
-            
-            CartItem::create($inputs);
-            
-            return back()->with('alert-section-success' , 'محصول شما با موفقت به سبد خرید اضافه شد');
-
-
-        }else{
+        if(!Auth::check()){
             return redirect()->route('auth.customer.login-register-form');
         }
+
+        $validated = $request->validate([
+            'color' => 'nullable|exists:product_colors,id',
+            'guarantee' => 'nullable|exists:guarantees,id',
+            'number' => 'required|numeric|min:1|max:5',
+        ]);
+
+        $colorId = $validated['color'] ?? null;
+        $guaranteeId = $validated['guarantee'] ?? null;
+        $number = (int) $validated['number'];
+
+        if($colorId !== null && !ProductColor::whereKey($colorId)->where('product_id', $product->id)->exists()){
+            return back()->withErrors(['color' => 'رنگ انتخاب شده برای این محصول معتبر نیست'])->withInput();
+        }
+
+        if($guaranteeId !== null && !Guarantee::whereKey($guaranteeId)->where('product_id', $product->id)->exists()){
+            return back()->withErrors(['guarantee' => 'گارانتی انتخاب شده برای این محصول معتبر نیست'])->withInput();
+        }
+
+        if(!$product->marketable){
+            return back()->with('alert-section-error', 'این محصول در حال حاضر قابل خریداری نیست');
+        }
+
+        $result = DB::transaction(function () use ($product, $colorId, $guaranteeId, $number) {
+            $product = Product::whereKey($product->id)->lockForUpdate()->first();
+
+            if(!$product || !$product->marketable || $number > $product->availableStock()){
+                return 'stock';
+            }
+
+            $cartItem = CartItem::where('user_id', auth()->id())
+                ->where('product_id', $product->id)
+                ->where('color_id', $colorId)
+                ->where('guarantee_id', $guaranteeId)
+                ->first();
+
+            if($cartItem){
+                $cartItem->update(['number' => $number]);
+                return 'updated';
+            }
+
+            CartItem::create([
+                'color_id' => $colorId,
+                'guarantee_id' => $guaranteeId,
+                'user_id' => auth()->id(),
+                'product_id' => $product->id,
+                'number' => $number,
+            ]);
+
+            return 'created';
+        });
+
+        if($result === 'stock'){
+            return back()->withErrors(['number' => 'موجودی محصول کمتر از تعداد درخواستی است'])->withInput();
+        }
+
+        return back()->with('alert-section-success', $result === 'updated' ? 'محصول شما با موفقیت ویرایش شد' : 'محصول شما با موفقیت به سبد خرید اضافه شد');
     }
 
     public function removeFromCart(CartItem $cartItem){

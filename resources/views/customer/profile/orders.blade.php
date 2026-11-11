@@ -75,11 +75,16 @@
                                         @endphp
                                         
                                         <section class="order-item-products d-inline">
-                                            <a href="{{ route('customer.market.product' , $product['slug']) }}"><img src="{{ asset($product['image']['indexArray']['small']) }}" alt=""></a>
+                                            @php
+                                                $productImage = data_get($product, 'image.indexArray.small') ?? data_get($product, 'image.indexArray.medium');
+                                            @endphp
+                                            <a href="{{ route('customer.market.product' , $product['slug']) }}"><img src="{{ $productImage ? asset($productImage) : asset('customer-assets/images/product-placeholder.svg') }}" alt="{{ $product['name'] ?? '' }}"></a>
                                         </section>
                                         @endforeach
                                     </section>
-                                    <section class="order-item-link"><a href="#">پرداخت سفارش</a></section>
+                                    @if ((int) $order->order_status === 0)
+                                        <section class="order-item-link"><a href="{{ route('customer.sales-process.address-and-delivery') }}">تکمیل سفارش</a></section>
+                                    @endif
                                 </section>
                             </section>
 

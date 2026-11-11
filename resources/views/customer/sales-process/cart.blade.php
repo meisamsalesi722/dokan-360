@@ -45,7 +45,7 @@
 
                                     <section class="cart-item d-md-flex py-3">
                                         <section class="cart-img align-self-start flex-shrink-1">
-                                            <img src="{{ asset($cartItem->product->image['indexArray'][$cartItem->product->image['currentImage']]) }}" alt="">
+                                            <img src="{{ $cartItem->product->imageUrl() }}" alt="{{ $cartItem->product->name }}" loading="lazy" decoding="async">
                                         </section>
                                         <section class="align-self-start w-100">
                                             <p class="fw-bold">{{ $cartItem->product->name }}</p>
@@ -67,11 +67,7 @@
                                                     <input class="number" name="number[{{ $cartItem->id }}]" data-product-discount="{{ $cartItem->cartItemProductDiscount() }}" data-product-price="{{ $cartItem->cartItemProductPrice() }}" type="number" min="1" max="5" step="1" value="{{ $cartItem->number }}" readonly="readonly">
                                                     <button class="cart-number cart-number-up" type="button">+</button>
                                                 </section>
-                                                <form action="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}" method="POST" class="d-inline ms-4">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="border-0 bg-transparent p-0 text-decoration-none cart-delete"><i class="fa fa-trash-alt"></i> حذف از سبد</button>
-                                                </form>
+                                                <button type="submit" form="remove-cart-{{ $cartItem->id }}" class="border-0 bg-transparent p-0 text-decoration-none cart-delete ms-4"><i class="fa fa-trash-alt"></i> حذف از سبد</button>
                                             </section>
                                         </section>
                                         <section class="align-self-end flex-shrink-1">
@@ -94,6 +90,13 @@
                                     
                                     
                                 </form>
+
+                                @foreach ($cartItems as $cartItem)
+                                    <form id="remove-cart-{{ $cartItem->id }}" action="{{ route('customer.sales-process.remove-from-cart', $cartItem) }}" method="POST" class="d-none">
+                                        @csrf
+                                        @method('DELETE')
+                                    </form>
+                                @endforeach
                             </section>
                                     
                             <section class="col-md-3">
