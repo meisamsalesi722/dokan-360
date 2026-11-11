@@ -44,7 +44,7 @@ class PostController extends Controller
     public function store(PostRequest $request, ImageService $imageService)
     {
 
-        $inputs = $request->all();
+        $inputs = $request->validated();
         //fixed time
 
         $lenth = strlen($request->published_at) - 3;
@@ -68,7 +68,7 @@ class PostController extends Controller
 
         }
 
-        $inputs['author_id'] = 125;
+        $inputs['author_id'] = auth()->id();
 
         $post = Post::create($inputs);
         if ($post) {
@@ -114,7 +114,9 @@ class PostController extends Controller
      */
     public function update(PostRequest $request, Post $post , ImageService $imageService)
     {
-        $inputs = $request->all();  
+        $inputs = $request->validated();  
+
+        $currentImage = $request->input('currentImage');
 
         $lenth = strlen($request->published_at) - 3;
         $realTimestampStart = substr($request->published_at,0,$lenth);
@@ -137,9 +139,9 @@ class PostController extends Controller
             $inputs['image'] = $result;
 
         } else {
-            if (isset($inputs['currentImage']) && !empty($post->image)) {
+            if ($currentImage !== null && !empty($post->image)) {
                 $image = $post->image;
-                $image['currentImage'] = $inputs['currentImage'];
+                $image['currentImage'] = $currentImage;
                 $inputs['image'] = $image;
             }
         }

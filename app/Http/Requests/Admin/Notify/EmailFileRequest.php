@@ -28,7 +28,7 @@ class EmailFileRequest extends FormRequest
             return [
                 'status' => 'required|numeric|in:0,1',
                 'importance' => 'required|numeric|in:0,1',
-                'file' => 'required|mimes:jpg,jpeg,gif,png,zip,pdf,docs,doc|unique:public_mail_file,file_size',
+                'file' => 'required|mimes:jpg,jpeg,gif,png,zip,pdf,docs,doc|max:4096|unique:public_mail_file,file_size',
 
 
             ];
@@ -36,7 +36,7 @@ class EmailFileRequest extends FormRequest
             return [
                 'status' => 'required|numeric|in:0,1',
                 'importance' => 'required|numeric|in:0,1',
-                'file' => 'mimes:jpg,jpeg,gif,png,zip,pdf,docs,doc|unique:public_mail_file,file_path',
+                'file' => 'mimes:jpg,jpeg,gif,png,zip,pdf,docs,doc|max:4096|unique:public_mail_file,file_path',
             ];
         }
     }

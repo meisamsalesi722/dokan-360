@@ -32,8 +32,9 @@ class PostRequest extends FormRequest
                 'published_at' => 'required|numeric',
                 'category_id' => 'required|min:1|regex:/^[0-9]+$/u|exists:post_categories,id',
                 'status' => 'required|numeric|in:0,1',
+                'commentable' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
-                'image' => 'required|image|mimes:jpg,jpeg,gif,png',
+                'image' => 'required|image|mimes:jpg,jpeg,gif,png|max:2048',
 
 
             ];
@@ -43,8 +44,9 @@ class PostRequest extends FormRequest
                 'summary' => 'required|max:500|min:5|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,<>\/;\n\r&؟? ]+$/u',
                 'body' => 'required|max:1000|min:5|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,<>\/;\n\r&؟? ]+$/u',
                 'slug' => 'nullable',
-                'image' => 'image|mimes:jpg,jpeg,gif,png',
+                'image' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
+                'commentable' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'category_id' => 'required|min:1|regex:/^[0-9]+$/u|exists:post_categories,id',
 

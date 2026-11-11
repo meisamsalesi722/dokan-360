@@ -27,8 +27,8 @@ class SettingRequest extends FormRequest
             'title' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
             'description' => 'required|max:500|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
             'keyword' => 'required|max:500|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
-            'logo' => 'image|mimes:jpg,jpeg,gif,png',
-            'icon' => 'image|mimes:jpg,jpeg,gif,png',
+            'logo' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
+            'icon' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
 
         ];
     }

@@ -38,7 +38,7 @@ class DeliveryController extends Controller
      */
     public function store(DeliveryRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = Delivery::create($inputs);
         if ($result) {
             return redirect()->route('admin.market.delivery.index')->with('swal-success', 'روش ارسال با موفقیت ساخته شد');
@@ -79,7 +79,7 @@ class DeliveryController extends Controller
      */
     public function update(DeliveryRequest $request, Delivery $delivery)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = $delivery->update($inputs);
         if ($result) {
             return redirect()->route('admin.market.delivery.index')->with('swal-success', 'روش ارسال با موفقیت ,ویرایش شد');

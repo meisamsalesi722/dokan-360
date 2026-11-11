@@ -29,7 +29,7 @@ class BannerRequest extends FormRequest
                 'url' => 'required|max:500|min:5',
                 'status' => 'required|numeric|in:0,1',
                 'position' => 'required|numeric',
-                'image' => 'required|image|mimes:jpg,jpeg,gif,png',
+                'image' => 'required|image|mimes:jpg,jpeg,gif,png|max:2048',
 
             ];
         }else{
@@ -38,7 +38,7 @@ class BannerRequest extends FormRequest
                 'url' => 'required|max:500|min:5',
                 'status' => 'required|numeric|in:0,1',
                 'position' => 'required|numeric',
-                'image' => 'image|mimes:jpg,jpeg,gif,png',
+                'image' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
 
             ];
         }

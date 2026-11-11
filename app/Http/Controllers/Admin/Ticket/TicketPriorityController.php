@@ -39,7 +39,7 @@ class TicketPriorityController extends Controller
      */
     public function store(TicketPriorityRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $ticketPriority = TicketPriority::create($inputs);
         if ($ticketPriority) {
             return redirect()->route('admin.ticket.priority.index')->with('swal-success', 'تیکت شما با موفقیت ثبت شد');
@@ -80,7 +80,7 @@ class TicketPriorityController extends Controller
      */
     public function update(TicketPriorityRequest $request, TicketPriority $ticketPriority)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = $ticketPriority->update($inputs);
         if ($result == true) {
             return redirect()->route('admin.ticket.priority.index')->with('swal-success', 'تیکت شما با موفقیت آبدیت شد');

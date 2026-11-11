@@ -78,7 +78,7 @@ class StoreController extends Controller
      */
     public function update(StoreUpdateRequest $request, Product $product)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $product->update($inputs);
         return redirect()->route("admin.market.store.index", $product->id)->with("swal-success" , 'موجودی با موفقیت اصلاح شد');
 

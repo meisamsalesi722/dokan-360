@@ -28,7 +28,7 @@ class CategoryRequest extends FormRequest
             return [
                 'name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'description' => 'required|max:500|min:5|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,<>\/;\n\r&؟? ]+$/u',
-                'image' => 'required|image|mimes:jpg,jpeg,gif,png',
+                'image' => 'required|image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'show_in_menu' => 'required|numeric|in:0,1',
@@ -41,7 +41,7 @@ class CategoryRequest extends FormRequest
                 'name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'description' => 'required|max:500|min:5|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,<>\/;\n\r&؟? ]+$/u',
                 'slug' => 'nullable',
-                'image' => 'image|mimes:jpg,jpeg,gif,png',
+                'image' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'parent_id' => 'nullable|min:1|regex:/^[0-9]+$/u|exists:product_categories,id',

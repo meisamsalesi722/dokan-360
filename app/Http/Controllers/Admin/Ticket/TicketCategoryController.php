@@ -38,7 +38,7 @@ class TicketCategoryController extends Controller
      */
     public function store(TicketCategoryRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $ticketCategory = TicketCategory::create($inputs);
         if ($ticketCategory) {
             return redirect()->route('admin.ticket.category.index')->with('swal-success', 'منو شما با موفقیت ثبت شد');
@@ -79,7 +79,7 @@ class TicketCategoryController extends Controller
      */
     public function update(TicketCategoryRequest $request, TicketCategory $ticketCategory)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = $ticketCategory->update($inputs);
         if ($result == true) {
             return redirect()->route('admin.ticket.category.index')->with('swal-success', 'منو شما با موفقیت آبدیت شد');

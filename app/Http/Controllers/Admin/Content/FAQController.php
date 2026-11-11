@@ -39,7 +39,7 @@ class FAQController extends Controller
      */
     public function store(FaqRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $faq = Faq::create($inputs);
         if ($faq) {
@@ -84,7 +84,7 @@ class FAQController extends Controller
      */
     public function update(FaqRequest $request, Faq $faq)
     {
-        $inputs = $request->all(); 
+        $inputs = $request->validated(); 
         $result = $faq->update($inputs);
         if ($result == true) {
             return redirect()->route('admin.content.faq.index')->with('swal-success', 'پرسش و پاسخ شما با موفقیت آبدیت شد');

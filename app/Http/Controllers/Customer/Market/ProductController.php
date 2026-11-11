@@ -102,11 +102,14 @@ class ProductController extends Controller
     }
 
     public function addRate(Product $product , Request $request){
+        $inputs = $request->validate([
+            'rating' => 'required|integer|between:1,5',
+        ]);
 
         $productIds = auth()->user()->isUserPurchedProduct($product->id);
         if(Auth::check() && $productIds->count() > 0){
             $user = Auth::user();
-            $user->rate($product , $request->rating);
+            $user->rate($product , $inputs['rating']);
             return redirect()->back()->with('alert-section-success' , 'امتیاز شما با موفقیت ثبت گردید');
         }else{
             return redirect()->back()->with('alert-section-error' , 'شما اجازه ثبت امتیاز ندارید - ابتدا باید محصول را خریداری نمایید');

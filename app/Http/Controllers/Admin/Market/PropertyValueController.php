@@ -42,7 +42,7 @@ class PropertyValueController extends Controller
     {
         $categoryId = request()->category;
 
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $inputs['value'] = json_encode(['value' => $request->value , 'price_increase' => $request->price_increase]);
         $inputs['category_attribute_id'] = $categoryAttribute->id ;
         $value = CategoryValue::create($inputs);
@@ -85,7 +85,7 @@ class PropertyValueController extends Controller
     {
         $categoryId = request()->category;
 
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $inputs['value'] = json_encode(['value' => $request->value , 'price_increase' => $request->price_increase]);
         $inputs['category_attribute_id'] = $categoryAttribute->id ;
         $value->update($inputs);

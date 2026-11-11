@@ -28,7 +28,7 @@ class ProductRequest extends FormRequest
             return [
                 'name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'introduction' => 'required|max:10000|min:5',
-                'image' => 'required|image|mimes:jpg,jpeg,gif,png',
+                'image' => 'required|image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9ء-ي.,؟?()\- ]+$/u',
                 'marketable' => 'required|numeric|in:0,1',
@@ -42,6 +42,7 @@ class ProductRequest extends FormRequest
                 'published_at' => 'required|numeric',
                 'meta_key.*' => 'required',
                 'meta_value.*' => 'required',
+                'unit.*' => 'nullable',
 
 
 
@@ -51,7 +52,7 @@ class ProductRequest extends FormRequest
             return [
                 'name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'introduction' => 'required|max:10000|min:5',
-                'image' => 'image|mimes:jpg,jpeg,gif,png',
+                'image' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'marketable' => 'required|numeric|in:0,1',
@@ -65,6 +66,7 @@ class ProductRequest extends FormRequest
                 'published_at' => 'required|numeric',
                 'meta_key.*' => 'required',
                 'meta_value.*' => 'required',
+                'unit.*' => 'nullable',
 
 
 

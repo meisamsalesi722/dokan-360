@@ -40,7 +40,7 @@ class EmailFileController extends Controller
     public function store(EmailFileRequest $request, Email $email, FileService $fileService)
     {
 
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if ($request->hasFile('file')) {
             $fileService->setexclusiveDirectory('files' . DIRECTORY_SEPARATOR . 'email-files');
             $fileService->setFileSize($request->file('file'));
@@ -105,7 +105,7 @@ class EmailFileController extends Controller
      */
     public function update(EmailFileRequest $request, EmailFile $file, FileService $fileService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if ($request->hasFile('file')) {
             if (!empty($file->file_path)) {
                 $fileService->deleteFile($file->file_path, $file->importance);

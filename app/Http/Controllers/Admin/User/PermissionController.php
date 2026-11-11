@@ -38,7 +38,7 @@ class PermissionController extends Controller
      */
     public function store(PermissionRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         
         $permission = Permission::create($inputs);
 
@@ -78,7 +78,7 @@ class PermissionController extends Controller
      */
     public function update(PermissionRequest $request, Permission $permission)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = $permission->update($inputs);
         if ($result) {
             return redirect()->route('admin.user.permission.index')->with('swal-success', 'درسترسی شما با موفقیت ویرایش شد');

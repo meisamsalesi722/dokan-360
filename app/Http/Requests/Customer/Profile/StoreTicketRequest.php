@@ -29,7 +29,7 @@ class StoreTicketRequest extends FormRequest
             'description' => 'required|max:1500|min:5|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,<>\/;\n\r&؟? ]+$/u',
             'priority_id' => 'required|min:1|regex:/^[0-9]+$/u|exists:ticket_priorities,id',
             'category_id' => 'required|min:1|regex:/^[0-9]+$/u|exists:ticket_categories,id',
-            'file' => 'mimes:jpg,jpeg,gif,png',
+            'file' => 'nullable|mimes:jpg,jpeg,gif,png|max:2048',
 
         ];
 

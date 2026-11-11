@@ -38,7 +38,7 @@ class PageController extends Controller
      */
     public function store(PageRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $page = Page::create($inputs);
         if ($page) {
@@ -79,7 +79,7 @@ class PageController extends Controller
      */
     public function update(PageRequest $request, Page $page)
     {
-        $inputs = $request->all(); 
+        $inputs = $request->validated(); 
         $result = $page->update($inputs);
         if ($result == true) {
             return redirect()->route('admin.content.page.index')->with('swal-success', 'صفحه با موفقیت آبدیت شد');

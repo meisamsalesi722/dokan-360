@@ -41,7 +41,7 @@ class BannerController extends Controller
      */
     public function store(BannerRequest $request , ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('image')){
             $imageService->setExclusiveDirectory('images'. DIRECTORY_SEPARATOR . 'banner');
             $result = $imageService->save($request->file('image'));
@@ -87,7 +87,7 @@ class BannerController extends Controller
     public function update(BannerRequest $request,Banner $banner , ImageService $imageService)
     {
         
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if($request->hasFile('image')){
             if(!empty($banner['image'])){
             $imageService->deleteImage($banner->image);

@@ -27,7 +27,7 @@ class BrandRequest extends FormRequest
             return [
                 'original_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'persian_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
-                'logo' => 'required|image|mimes:jpg,jpeg,gif,png',
+                'logo' => 'required|image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
 
@@ -36,7 +36,7 @@ class BrandRequest extends FormRequest
             return [
                 'original_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
                 'persian_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
-                'logo' => 'image|mimes:jpg,jpeg,gif,png',
+                'logo' => 'image|mimes:jpg,jpeg,gif,png|max:2048',
                 'status' => 'required|numeric|in:0,1',
                 'tags' => 'required|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
 

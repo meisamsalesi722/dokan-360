@@ -49,7 +49,7 @@ class CategoryController extends Controller
      */
     public function store(PostCategoryRequest $request, ImageService $imageService)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         if ($request->hasFile('image')) {
 
 
@@ -104,7 +104,8 @@ class CategoryController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(PostCategoryRequest $request, PostCategory $postCategory, ImageService $imageService){
-        $inputs = $request->all();
+        $inputs = $request->validated();
+        $currentImage = $request->input('currentImage');
 
 
         if ($request->hasFile('image')) {
@@ -122,9 +123,9 @@ class CategoryController extends Controller
             $inputs['image'] = $result;
 
         } else {
-            if (isset($inputs['currentImage']) && !empty($postCategory->image)) {
+            if ($currentImage !== null && !empty($postCategory->image)) {
                 $image = $postCategory->image;
-                $image['currentImage'] = $inputs['currentImage'];
+                $image['currentImage'] = $currentImage;
                 $inputs['image'] = $image;
             }
         }

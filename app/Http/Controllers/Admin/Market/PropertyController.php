@@ -48,7 +48,7 @@ class PropertyController extends Controller
      */
     public function store(CategoryAttributeRequest $request , ProductCategory $category)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $inputs['category_id'] = $category->id;
         $category_attributes = CategoryAttribute::create($inputs);
         return redirect()->route('admin.market.property.index' , $category->id)->with('swal-success','فرم شما با موفقیت ثبت شد ');
@@ -86,7 +86,7 @@ class PropertyController extends Controller
      */
     public function update(CategoryAttributeRequest $request , ProductCategory $category , CategoryAttribute $categoryAttribute)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $categoryAttribute->update($inputs);
         return redirect()->route('admin.market.property.index' , $category->id)->with('swal-success','فرم شما با موفقیت ثبت شد ');
     }

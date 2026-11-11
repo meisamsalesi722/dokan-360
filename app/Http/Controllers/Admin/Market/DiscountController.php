@@ -27,7 +27,7 @@ class DiscountController extends Controller
     }
     public function copanStore(CopanRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);
@@ -54,7 +54,7 @@ class DiscountController extends Controller
 
     public function copanUpdate(CopanRequest $request, Copan $copan)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);
@@ -91,7 +91,7 @@ class DiscountController extends Controller
 
     public function commonDiscountstore(CommonDiscountRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);
@@ -109,7 +109,7 @@ class DiscountController extends Controller
 
     public function commonDiscountUpdate(CommonDiscountRequest $request, CommonDiscount $commonDiscount)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);
@@ -151,7 +151,7 @@ class DiscountController extends Controller
 
     public function amazingSaleStore(AmazingSaleRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);
@@ -175,7 +175,7 @@ class DiscountController extends Controller
 
     public function amazingSaleUpdate(AmazingSaleRequest $request, AmazingSale $amazingSale)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
 
         $lenth = strlen($request->start_date) - 3;
         $realTimestampStart = substr($request->start_date, 0, $lenth);

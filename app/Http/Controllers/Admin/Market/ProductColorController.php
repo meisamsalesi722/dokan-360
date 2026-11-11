@@ -37,12 +37,11 @@ class ProductColorController extends Controller
      */
     public function store(Request $request , Product $product)
     {
-        $validated = $request->validate([
+        $inputs = $request->validate([
             'color_name' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-0-9ء-ي.,؟? ]+$/u',
             'color' => 'required|max:120',
             'price_increase' => 'required|numeric',
         ]);
-        $inputs = $request->all();
         $inputs['product_id'] = $product->id;
         $color = ProductColor::create($inputs);
         return redirect()->route('admin.market.color.index' , $product->id)->with('swal-success', 'رنگ شما با موفقیت ایجاد شد');    

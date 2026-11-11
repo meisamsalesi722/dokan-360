@@ -41,7 +41,7 @@ class RoleController extends Controller
      */
     public function store(RoleRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         
         $role = Role::create($inputs);
 
@@ -92,7 +92,7 @@ class RoleController extends Controller
      */
     public function update(RoleRequest $request, Role $role)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $result = $role->update($inputs);
         if ($result) {
             return redirect()->route('admin.user.role.index')->with('swal-success', 'نقش شما با موفقیت ویرایش شد');
@@ -102,7 +102,7 @@ class RoleController extends Controller
     }
     public function updatePermission(RoleRequest $request, Role $role)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         $inputs['permissions'] = $inputs['permissions'] ?? [];
         
         $result = $role->permissions()->sync($inputs['permissions']);

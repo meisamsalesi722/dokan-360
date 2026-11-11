@@ -41,7 +41,7 @@ class MenuController extends Controller
      */
     public function store(MenuRequest $request)
     {
-        $inputs = $request->all();
+        $inputs = $request->validated();
         
     
         $menu = Menu::create($inputs);
@@ -86,7 +86,7 @@ class MenuController extends Controller
      */
     public function update(MenuRequest $request, Menu $menu)
     {
-        $inputs = $request->all();  
+        $inputs = $request->validated();  
 
         
         $result = $menu->update($inputs);
