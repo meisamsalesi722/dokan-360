@@ -19,7 +19,7 @@ class AdminMiddleware
         $user = $request->user();
 
         if (! $user) {
-            abort(403);
+            return redirect()->guest(route('auth.customer.login-register-form'));
         }
 
         if ((int) $user->user_type !== 1 && ! $user->hasRole('admin')) {

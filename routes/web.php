@@ -71,7 +71,7 @@ use App\Http\Controllers\Customer\SalesProcess\PaymentController as CustomerPaym
 |
 */
 
-Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function(){
+Route::prefix('admin')->namespace('Admin')->middleware(['auth', 'admin'])->group(function(){
 
     Route::get('/' , [AdminDashboardController::class , 'index'])->name('admin.home');
 
@@ -251,7 +251,7 @@ Route::prefix('admin')->namespace('Admin')->middleware('auth')->group(function()
     Route::prefix('content')->namespace('Content')->group(function(){
 
                 //category
-                Route::prefix('category')->middleware('role:operator')->group(function(){
+                Route::prefix('category')->group(function(){
                     Route::get('/' , [ContentCategoryController::class , 'index'])->name('admin.content.category.index');
                     Route::get('/create' , [ContentCategoryController::class , 'create'])->name('admin.content.category.create');
                     Route::post('/store' , [ContentCategoryController::class , 'store'])->name('admin.content.category.store');

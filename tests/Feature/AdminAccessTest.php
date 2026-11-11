@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\User\Role;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminAccessTest extends TestCase
@@ -16,9 +17,10 @@ class AdminAccessTest extends TestCase
         Route::middleware('admin')->get('/_test/admin-only', fn () => 'ok');
     }
 
-    public function test_guests_are_forbidden_from_admin_middleware_routes()
+    public function test_guests_are_redirected_from_admin_middleware_routes()
     {
-        $this->get('/_test/admin-only')->assertForbidden();
+        $this->get('/_test/admin-only')
+            ->assertRedirect(route('auth.customer.login-register-form'));
     }
 
     public function test_customers_are_forbidden_from_admin_middleware_routes()
@@ -46,14 +48,70 @@ class AdminAccessTest extends TestCase
 
     public function test_customer_cannot_reach_admin_dashboard()
     {
-        $this->markTestSkipped(
-            'The admin middleware is intentionally not attached to the /admin group yet: '
-            .'no approved admin account or promotion path exists. Attach it once approved.'
-        );
+        $customer = User::factory()->create(['user_type' => 0]);
+
+        $this->actingAs($customer)->get(route('admin.home'))->assertForbidden();
+    }
+
+    public function test_admin_can_reach_admin_dashboard()
+    {
+        $admin = User::factory()->create(['user_type' => 1]);
+
+        $this->actingAs($admin)->get(route('admin.home'))->assertOk();
     }
 
     public function test_guest_is_redirected_to_login_from_admin_dashboard()
     {
-        $this->get(route('admin.home'))->assertRedirect();
+        $this->get(route('admin.home'))
+            ->assertRedirect(route('auth.customer.login-register-form'));
+    }
+
+    public function test_customer_cannot_reach_internal_admin_routes()
+    {
+        $customer = User::factory()->create(['user_type' => 0]);
+
+        $routes = [
+            'admin.market.product.index',
+            'admin.market.order.all',
+            'admin.market.payment.online',
+            'admin.content.category.index',
+            'admin.content.post.index',
+            'admin.user.customer.index',
+            'admin.user.user-admin.index',
+            'admin.notify.email.index',
+            'admin.ticket.index',
+            'admin.setting.index',
+        ];
+
+        foreach ($routes as $name) {
+            $this->actingAs($customer)
+                ->get(route($name))
+                ->assertForbidden();
+        }
+    }
+
+    public function test_admin_can_reach_previously_role_restricted_content_categories()
+    {
+        $admin = User::factory()->create(['user_type' => 1]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.content.category.index'))
+            ->assertOk();
+    }
+
+    public function test_every_admin_route_is_protected_by_admin_middleware()
+    {
+        $adminRoutes = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn ($route) => Str::startsWith((string) $route->getName(), 'admin.'));
+
+        $this->assertNotEmpty($adminRoutes);
+
+        foreach ($adminRoutes as $route) {
+            $this->assertContains(
+                'admin',
+                $route->gatherMiddleware(),
+                "Route {$route->getName()} is missing the admin middleware."
+            );
+        }
     }
 }
