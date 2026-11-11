@@ -16,12 +16,7 @@ class CommentController extends Controller
      */
     public function index()
     {
-        $unSeenComments = Comment::where('commentable_type' , 'App\Models\Content\Post')->where('seen' , 0)->get();
-        foreach($unSeenComments as $unSeenComment){
-            $unSeenComment->seen = 1;
-            $unSeenComment->save();
-        }
-
+        Comment::where('commentable_type' , 'App\Models\Content\Post')->where('seen' , 0)->update(['seen' => 1]);
 
         $comments = Comment::orderBy('id' , 'desc')->where('commentable_type' , 'App\Models\Content\Post')->simplePaginate('15');
         return view('admin.content.comment.index' , compact('comments'));
