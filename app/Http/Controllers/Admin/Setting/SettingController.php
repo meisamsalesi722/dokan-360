@@ -94,7 +94,7 @@ class SettingController extends Controller
 
 
             if ($result === false) {
-                return redirect()->route('admin.content.category.index')->with('swal-error', 'اپلود تصویر با خطا مواجه شد');
+                return redirect()->route('admin.setting.index')->with('swal-error', 'اپلود تصویر با خطا مواجه شد');
             }
             $inputs['logo'] = $result;
 
@@ -110,7 +110,7 @@ class SettingController extends Controller
 
 
             if ($result === false) {
-                return redirect()->route('admin.content.category.index')->with('swal-error', 'اپلود تصویر با خطا مواجه شد');
+                return redirect()->route('admin.setting.index')->with('swal-error', 'اپلود تصویر با خطا مواجه شد');
             }
             $inputs['icon'] = $result;
 
