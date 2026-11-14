@@ -13,3 +13,14 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+
+# Local tooling / scratch artifacts
+/.showcase-tools/
+/showcase-screenshots/
+/storage/routes.json
+/storage/routes.err
+/storage/shot-*.png
+/storage/framework/lsp-*.php
+
+# Import source assets (never served publicly)
+/images/
