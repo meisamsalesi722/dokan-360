@@ -19,7 +19,7 @@
     @csrf
         <section class="login-wrapper mb-5">
             <section class="login-logo">
-                <img src="{{ asset('customer-assets/images/logo/4.png') }}" alt="">
+                <a href="{{ route('customer.home') }}"><img src="{{ $siteLogo }}" width="794" height="180" alt="Dokan360"></a>
             </section>
             <section class="login-title mb-2">
               <a href="{{ route('auth.customer.login-register-form') }}" >

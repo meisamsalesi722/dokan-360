@@ -69,9 +69,9 @@ class AppServiceProvider extends ServiceProvider
                 );
             });
 
-            view()->composer(['customer.layouts.header', 'customer.layouts.head-tag', 'emails.layouts.header'], function ($view) use ($resolveSiteSetting) {
+            view()->composer(['customer.layouts.header', 'customer.layouts.head-tag', 'customer.auth.login-register', 'customer.auth.login-confirm', 'emails.layouts.header'], function ($view) use ($resolveSiteSetting) {
                 $setting = $resolveSiteSetting();
-                $logo = !empty($setting->logo) ? $setting->logo : 'customer-assets/images/logo/8.png';
+                $logo = !empty($setting->logo) ? $setting->logo : 'customer-assets/images/logo/dokan360-logo.png';
                 $view->with('siteLogo', asset($logo));
                 $view->with('siteSetting', $setting);
             });

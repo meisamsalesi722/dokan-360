@@ -132,7 +132,31 @@ class MediaImportTest extends TestCase
 
         $this->get(route('customer.home'))
             ->assertOk()
-            ->assertSee('customer-assets/images/logo/8.png');
+            ->assertSee('customer-assets/images/logo/dokan360-logo.png');
+    }
+
+    public function test_login_page_uses_the_configured_site_logo()
+    {
+        Setting::create([
+            'title' => 'Dokan360',
+            'description' => 'فروشگاه',
+            'keyword' => 'فروشگاه',
+            'logo' => 'images/setting/testing-login-logo.png',
+        ]);
+
+        $this->get(route('auth.customer.login-register-form'))
+            ->assertOk()
+            ->assertSee(asset('images/setting/testing-login-logo.png'), false)
+            ->assertDontSee('customer-assets/images/logo/4.png');
+    }
+
+    public function test_login_page_uses_dokan360_logo_without_settings()
+    {
+        $this->get(route('auth.customer.login-register-form'))
+            ->assertOk()
+            ->assertSee('customer-assets/images/logo/dokan360-logo.png')
+            ->assertSee('alt="Dokan360"', false)
+            ->assertDontSee('customer-assets/images/logo/4.png');
     }
 
     public function test_admin_banner_list_renders_imported_string_image_paths()

@@ -57,7 +57,11 @@ class AdminAccessTest extends TestCase
     {
         $admin = User::factory()->create(['user_type' => 1]);
 
-        $this->actingAs($admin)->get(route('admin.home'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.home'))
+            ->assertOk()
+            ->assertSee('customer-assets/images/logo/dokan360-logo-light.png')
+            ->assertSee('alt="Dokan360"', false)
+            ->assertDontSee('admin-assets/images/logo.png');
     }
 
     public function test_guest_is_redirected_to_login_from_admin_dashboard()

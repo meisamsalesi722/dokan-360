@@ -80,6 +80,17 @@ body {
 	border-bottom: 1px solid #efefef;
 }
 
+.site-logo {
+	height: 2.25rem;
+	width: auto;
+}
+
+@media (max-width: 767.98px) {
+	.site-logo {
+		height: 2rem;
+	}
+}
+
 .top-nav {
 
 }

@@ -9,7 +9,7 @@
 
                 <section class="d-flex justify-content-between align-items-center d-md-block">
                     <a class="text-decoration-none" href="{{ route('customer.home') }}"><img
-                            src="{{ $siteLogo ?? asset('customer-assets/images/logo/8.png') }}" alt="logo"></a>
+                            class="site-logo" src="{{ $siteLogo }}" width="794" height="180" alt="Dokan360"></a>
                     <button class="btn btn-link text-dark d-md-none" type="button" data-bs-toggle="offcanvas"
                         data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
                         <i class="fa fa-bars me-1"></i>
@@ -908,7 +908,7 @@
                     aria-labelledby="offcanvasExampleLabel" style="z-index: 9999999;">
                     <section class="offcanvas-header">
                         <h5 class="offcanvas-title" id="offcanvasExampleLabel"><a class="text-decoration-none"
-                                href="{{ route('customer.home') }}"><img src="{{ $siteLogo ?? asset('customer-assets/images/logo/8.png') }}" alt="logo"></a></h5>
+                                href="{{ route('customer.home') }}"><img class="site-logo" src="{{ $siteLogo }}" width="794" height="180" alt="Dokan360"></a></h5>
                         <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                             aria-label="Close"></button>
                     </section>

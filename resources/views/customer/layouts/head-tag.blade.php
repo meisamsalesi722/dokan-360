@@ -10,7 +10,7 @@
     <meta property="og:title" content="@yield('og-title', $siteSetting->title ?? 'فروشگاه')">
     <meta property="og:description" content="@yield('og-description', $siteSetting->description ?? '')">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="@yield('og-image', $siteLogo ?? asset('customer-assets/images/logo/8.png'))">
+    <meta property="og:image" content="@yield('og-image', $siteLogo)">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
 
